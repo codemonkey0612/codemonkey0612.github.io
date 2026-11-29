@@ -745,5 +745,26 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.26
+  },
+  {
+    "date": "2026-12-01 09:00",
+    "pillar": "ai-software",
+    "written_at": "2026-11-29T00:36:38.352Z",
+    "zenn": false,
+    "slug": "rag-chunking-eval-comparison",
+    "title": "RAGの回答をテストで守る：チャンク分割を変えても品質が落ちないか、評価用質問で比較する実装",
+    "service": "ai-chatbot",
+    "status": "scheduled",
+    "fact_check_warnings": 1,
+    "file": "off-zenn/rag-chunking-eval-comparison.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 12,
+      "output_tokens": 6381,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 43986,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.17
   }
 ]

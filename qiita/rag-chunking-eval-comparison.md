@@ -1,179 +1,172 @@
 ---
-title: RAGの「分からない」判定しきい値を、検索スコアの分布から決めるPython実装
+title: pgvectorのRAG検索でテナント漏えいを防ぐ：RLSとpytestで強制する
 tags:
-  - Python
-  - RAG
-  - 生成AI
-  - LLM
+  - PostgreSQL
   - pgvector
+  - RAG
+  - Python
+  - pytest
 private: false
 ignorePublish: true
 zenn: off-zenn/rag-chunking-eval-comparison.md
-status: failed
+published_at: 2026-12-01 09:00
 ---
 
-<!-- autopilot: not posted to Qiita, these checks still failed:
-- textlint (line 113): 箇条書き: "である"調 でなければなりません
-=> "である"調 であるべき箇所に、次の "ですます"調 の箇所があります: "です。"
-Total:
-である  : 0
-ですます: 2
+## 問題と得られるもの
 
-- textlint (line 113): 箇条書き: "である"調 でなければなりません
-=> "である"調 であるべき箇所に、次の "ですます"調 の箇所があります: "ます"
-Total:
-である  : 0
-ですます: 2
+マルチテナントの RAG では、ベクトル検索の WHERE に `tenant_id` を書き忘れると他社の文書が回答に混ざります。この記事では PostgreSQL の行レベルセキュリティ（RLS）で検索側を強制し、pytest で「他テナントが絶対に返らない」ことを確認する方法を示します。
 
--->
+アプリ側のフィルタだけに頼らず、DB 側でも止める二重化が狙いです。
 
-RAGで「情報が足りないときは回答を控える」仕組みを入れると、必ず出てくるのが類似度しきい値の問題です。0.75や0.8といった数字を勘で置くと、答えられる質問まで断るか、答えのない質問に作り話をするかのどちらかに寄ります。この記事では、評価用の質問から得た上位1件のスコアを使い、しきい値を根拠つきで選ぶ小さなスクリプトを示します。
+## 前提環境
 
-## 前提と考え方
+- PostgreSQL と pgvector 拡張が入っていること
+- Python 3 と psycopg 3、pytest
+- 検証用に 3 次元のベクトルを使う。本番では埋め込みモデルの次元に合わせること
 
-- Python 3.10以上で、標準ライブラリのみで動く
-- 検索側は、質問ごとに上位1件のチャンクと類似度スコアを返せるものとする
-- スコアの種類（コサイン類似度、リランカーの出力など）は問わない
+## ステップ1：テーブルと RLS ポリシー
 
-スコアの絶対値は、埋め込みモデルや正規化の方法で変わります。他の案件の0.8を持ち込んでも意味がありません。自分のデータで分布を見て決めます。
+```sql:schema.sql
+CREATE EXTENSION IF NOT EXISTS vector;
 
-しきい値 t で「スコアが t 以上なら回答、未満なら控える」とすると、失敗は3種類に分かれます。
+CREATE TABLE chunks (
+  id bigserial PRIMARY KEY,
+  tenant_id uuid NOT NULL,
+  doc_id text NOT NULL,
+  body text NOT NULL,
+  embedding vector(3) NOT NULL
+);
 
-- 過剰な拒否：答えられる質問を控えた
-- 誤った回答：答えられる質問で、上位1件が正解の根拠ではないのに回答した
-- 作り話：答えのない質問に回答した
+ALTER TABLE chunks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE chunks FORCE ROW LEVEL SECURITY;
 
-この3つを重み付きで足し、コストが最小になる t を探します。重みは運用で決めます。たとえば社内の規程問い合わせなら、誤答のほうが拒否より危ないので重くします。
+CREATE POLICY tenant_isolation ON chunks
+  USING (tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid)
+  WITH CHECK (tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid);
 
-## 入力データを作る
-
-評価用の質問ごとに、検索の上位1件のスコアと、それが正解かどうかを1行にまとめます。正解の判定は、文書IDと根拠テキストの一致など、分割方法に依存しない形にしておくと再利用しやすいです。
-
-```jsonl:scores.jsonl
-{"id": "q001", "answerable": true, "score": 0.83, "top_hit": true}
-{"id": "q002", "answerable": true, "score": 0.61, "top_hit": true}
-{"id": "q003", "answerable": true, "score": 0.58, "top_hit": false}
-{"id": "q004", "answerable": false, "score": 0.55, "top_hit": false}
-{"id": "q005", "answerable": false, "score": 0.42, "top_hit": false}
+CREATE ROLE app_user LOGIN PASSWORD 'change-me' NOSUPERUSER NOBYPASSRLS;
+GRANT SELECT, INSERT ON chunks TO app_user;
+GRANT USAGE ON SEQUENCE chunks_id_seq TO app_user;
 ```
 
-`answerable: false` の質問がないと、作り話の率が測れません。必ず混ぜてください。
+ポイントは次の 3 つです。
 
-## しきい値を掃引するコード
+- `FORCE ROW LEVEL SECURITY` により、テーブル所有者にもポリシーが適用される
+- `current_setting` の第 2 引数 `true` により、未設定でもエラーにならず NULL が返る。`nullif` で空文字も NULL になる
+- テナントが未設定なら条件が真にならず、0 件が返る。「忘れたら全件」ではなく「忘れたら 0 件」に倒れる
 
-```python:calibrate.py
-import json
-from dataclasses import dataclass
+アプリ用ロールは、スーパーユーザーや BYPASSRLS を持たないものにします。これらの権限があると RLS は効きません。
 
+## ステップ2：テナントをトランザクション単位で設定する
 
-@dataclass(frozen=True)
-class Row:
-    id: str
-    answerable: bool
-    score: float
-    top_hit: bool
+```python:db.py
+from contextlib import contextmanager
+import psycopg
 
 
-def load(path: str) -> list[Row]:
-    with open(path, encoding="utf-8") as f:
-        return [Row(**json.loads(line)) for line in f if line.strip()]
+@contextmanager
+def tenant_tx(conn: psycopg.Connection, tenant_id: str):
+    with conn.transaction():
+        conn.execute(
+            "SELECT set_config('app.tenant_id', %s, true)", (tenant_id,)
+        )
+        yield conn
 
 
-def rates(rows: list[Row], t: float) -> dict:
-    ans = [r for r in rows if r.answerable]
-    unans = [r for r in rows if not r.answerable]
-    over = sum(1 for r in ans if r.score < t)
-    wrong = sum(1 for r in ans if r.score >= t and not r.top_hit)
-    fabricated = sum(1 for r in unans if r.score >= t)
-    return {
-        "t": t,
-        "over_abstain": over / max(len(ans), 1),
-        "wrong_answer": wrong / max(len(ans), 1),
-        "fabricated": fabricated / max(len(unans), 1),
-    }
-
-
-def sweep(rows, w_over=1.0, w_wrong=3.0, w_fab=3.0,
-          max_over=0.2):
-    # 観測されたスコア自体を候補にする。最大値より上も1つ足す
-    cands = sorted({r.score for r in rows})
-    cands.append(cands[-1] + 1e-6)
-    best = None
-    for t in cands:
-        m = rates(rows, t)
-        if m["over_abstain"] > max_over:
-            continue
-        cost = (w_over * m["over_abstain"]
-                + w_wrong * m["wrong_answer"]
-                + w_fab * m["fabricated"])
-        if best is None or cost < best[0]:
-            best = (cost, m)
-    return best
-
-
-if __name__ == "__main__":
-    rows = load("scores.jsonl")
-    result = sweep(rows)
-    if result is None:
-        print("制約を満たすしきい値がありません。検索側を見直してください")
-    else:
-        cost, m = result
-        print(f"threshold={m['t']:.3f} cost={cost:.3f}")
-        print(m)
+def search(conn, tenant_id: str, query_vec: list[float], k: int = 5):
+    vec = "[" + ",".join(str(x) for x in query_vec) + "]"
+    with tenant_tx(conn, tenant_id) as c:
+        return c.execute(
+            "SELECT doc_id, body FROM chunks "
+            "ORDER BY embedding <=> %s::vector LIMIT %s",
+            (vec, k),
+        ).fetchall()
 ```
 
-### 各部分の役割
+`set_config` の第 3 引数 `true` は、設定をトランザクション内に限定する指定です。コネクションプールを使う場合、セッション単位で設定すると前のリクエストのテナントが残る事故につながります。この形なら、トランザクションが終わった時点で設定は消えます。
 
-- `rates` は、あるしきい値での3種類の失敗率を計算する
-- `sweep` は、観測されたスコアを候補にして全部試す。連続値を細かく刻むより、データに根拠がある点だけを見るほうが説明しやすい
-- `max_over` は拒否率の上限です。コード例の0.2は説明のために置いた仮の値で、調査に基づく数字ではありません。コスト最小化だけだと全部拒否する解が選ばれることがあるため、制約で防ぎます
+検索クエリには `tenant_id` を書いていません。あえて書かず、DB に任せています。
+
+## ステップ3：漏えいを検出するテスト
+
+他テナントのチャンクに、検索クエリと完全に同じベクトルを持たせます。フィルタがなければ必ず 1 位に来るので、漏れがあれば確実に失敗します。
+
+```python:test_isolation.py
+import os
+import uuid
+import psycopg
+import pytest
+from db import search, tenant_tx
+
+DSN = os.environ["APP_DSN"]  # app_user で接続する DSN
+A, B = str(uuid.uuid4()), str(uuid.uuid4())
+VEC = "[1,0,0]"
+
+
+@pytest.fixture
+def conn():
+    with psycopg.connect(DSN) as c:
+        yield c
+
+
+def insert(conn, tenant, doc, vec):
+    with tenant_tx(conn, tenant):
+        conn.execute(
+            "INSERT INTO chunks (tenant_id, doc_id, body, embedding) "
+            "VALUES (%s, %s, %s, %s::vector)",
+            (tenant, doc, "text", vec),
+        )
+
+
+@pytest.fixture(autouse=True)
+def seed(conn):
+    insert(conn, B, "b_secret", VEC)
+    insert(conn, A, "a_doc", "[0.9,0.1,0]")
+
+
+def test_only_own_tenant_returned(conn):
+    rows = search(conn, A, [1, 0, 0], k=10)
+    assert rows
+    assert {r[0] for r in rows} == {"a_doc"}
+
+
+def test_no_tenant_returns_nothing(conn):
+    rows = conn.execute("SELECT * FROM chunks").fetchall()
+    assert rows == []
+
+
+def test_cannot_insert_for_other_tenant(conn):
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        with tenant_tx(conn, A):
+            conn.execute(
+                "INSERT INTO chunks (tenant_id, doc_id, body, embedding) "
+                "VALUES (%s, 'x', 'x', '[1,0,0]')",
+                (B,),
+            )
+```
+
+テストを繰り返し流す場合は、テスト用 DB を毎回作り直すか、終了時に削除してください。
 
 ## 動作確認
 
-上のサンプルを `scores.jsonl` として保存して実行します。
-
-```bash
-python calibrate.py
-```
-
-サンプルでは、0.58と0.55の間に境目が出るはずです。結果を鵜呑みにせず、次の2点を確認します。
-
-- しきい値の前後で、どの質問が拒否・回答に変わったかを目で見る
-- 重みを変えて、しきい値がどれだけ動くかを見る
-
-重みを少し変えただけで大きく動くなら、スコアの分布が重なっていて、しきい値だけでは解けない状態です。
+1. `APP_DSN` に `app_user` の接続情報を設定する
+2. `pytest test_isolation.py` を実行する
+3. `ALTER TABLE chunks NO FORCE ROW LEVEL SECURITY;` と、所有者での接続に変えて、失敗に転じることも確認する。テストが本当に漏れを検出できる証拠になる
 
 ## 落とし穴
 
-### 質問数が少ない
+- テストを管理者ロールで流すと、RLS が効かず他テナントの行が返ってテストが常に失敗する。原因の切り分けが難しくなるので、接続ロールは必ず本番と同じ非特権ロールにする
+- 一般に、近似検索のインデックスと行フィルタを併用すると、フィルタ後の件数が k 件に満たないことがある。テナントごとのデータ量が偏る場合は、k 件返るかも別途テストする
+- 管理用バッチや移行処理が別ロールで動くなら、そのロールの権限も棚卸しする
+- RLS は検索だけの対策である。キャッシュやログ、回答の参照元表示にも他テナントの内容が混ざらないか、別に確認する
 
-50件程度だと、1問で数ポイント動きます。しきい値は「この値が正解」ではなく「この範囲に収めるとよい」という幅で見るのが現実的です。私なら、最小コストの値だけでなく、コストが近い範囲も一緒に出力します。
+## 本番での考え方
 
-### 評価データへの過適合
-
-同じ質問セットでしきい値を決めて、同じセットで品質を報告すると、数字が良く見えます。質問を分けるか、運用で集まった新しい質問で再測定してください。
-
-### 設定を変えたら再計算が必要
-
-埋め込みモデル、チャンク分割、検索のパラメータを変えるとスコア分布が変わります。しきい値は設定と一緒に管理し、変更のたびに再計算するのが安全です。
-
-### 文書種別で分布が違う
-
-規程とマニュアルでスコアの出方が違うことは普通にあります。種別ごとに分けて集計し、分布が大きく違うなら種別別のしきい値も検討します。
-
-## 本番での運用
-
-本番では、私なら次のようにします。
-
-- しきい値を設定ファイルに出し、コードに直書きしない
-- 拒否した質問をログに残し、後で評価セットに足す
-- 拒否時は「見つかりませんでした」と伝えるだけでなく、近い文書を候補として見せる
-
-拒否は精度の問題であると同時に、利用者への見せ方の問題でもあります。候補を出せば、拒否の悪影響を和らげられると考えられます。
+私なら、アプリ側の `WHERE tenant_id = ...` と RLS の両方を入れ、この漏えいテストを CI に常設します。新しいテーブルを足したときに、同じテストの雛形をコピーする運用がおすすめです。権限の抜けは、実装時より後の変更で起きやすいからです。
 
 ## まとめ
 
-- 類似度しきい値は、過剰な拒否・誤った回答・作り話の3種類の失敗で評価する
-- 観測スコアを候補に掃引し、拒否率の上限つきでコスト最小の値を選ぶ
-- 重みと上限は運用の事情で決め、結果は幅で見る
-- 設定を変えたら再計算し、拒否ログを評価セットに戻す
+- テナント分離は、アプリのフィルタだけでなく DB の RLS でも強制する
+- テナント設定はトランザクション単位にして、プールでの持ち越しを防ぐ
+- 同一ベクトルを他テナントに置くテストで、漏れを確実に検出する
+- テストは本番と同じ非特権ロールで実行する

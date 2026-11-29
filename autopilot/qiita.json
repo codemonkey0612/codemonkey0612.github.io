@@ -468,5 +468,23 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.35
+  },
+  {
+    "date": "2026-12-01 09:00",
+    "zenn": "off-zenn/rag-chunking-eval-comparison.md",
+    "written_at": "2026-11-29T01:15:09.977Z",
+    "title": "pgvectorのRAG検索でテナント漏えいを防ぐ：RLSとpytestで強制する",
+    "file": "qiita/rag-chunking-eval-comparison.md",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 16,
+      "output_tokens": 13507,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 58767,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.28
   }
 ]

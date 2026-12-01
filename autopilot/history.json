@@ -811,5 +811,26 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.43
+  },
+  {
+    "date": "2026-12-03 09:00",
+    "pillar": "sme",
+    "written_at": "2026-12-01T09:23:57.853Z",
+    "zenn": false,
+    "slug": "excel-dependency-before-systemizing",
+    "title": "「Excelが属人化している会社」が、システム化の前に決めたい4つのこと：定型処理を約75%減らした案件から考える",
+    "service": "system",
+    "status": "scheduled",
+    "fact_check_warnings": 1,
+    "file": "off-zenn/excel-dependency-before-systemizing.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 22,
+      "output_tokens": 8430,
+      "cache_read_input_tokens": 17923,
+      "cache_creation_input_tokens": 67346,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.26
   }
 ]

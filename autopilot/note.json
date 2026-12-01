@@ -317,5 +317,23 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.2
+  },
+  {
+    "date": "2026-12-03 09:00",
+    "zenn": "off-zenn/excel-dependency-before-systemizing.md",
+    "written_at": "2026-12-01T09:23:57.853Z",
+    "title": "【保存版】Excel担当が休むと止まる会社へ。システム化の前に決める4つと質問リスト",
+    "file": "note-src/excel-dependency-before-systemizing.md",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 16,
+      "output_tokens": 7161,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 53845,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.21
   }
 ]

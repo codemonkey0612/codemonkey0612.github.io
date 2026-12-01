@@ -787,5 +787,29 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.34
+  },
+  {
+    "date": "2026-12-03 09:00",
+    "pillar": "sme",
+    "written_at": "2026-12-01T08:57:53.606Z",
+    "zenn": false,
+    "slug": "maintenance-cost-estimate-check",
+    "title": "見積もりの「保守費用」が高いか安いか、発注前に確認したい4つのこと：引き継ぎ案件の経験から",
+    "service": "quality",
+    "status": "failed",
+    "problems": [
+      "textlint (line 142): 文末が\"。\"で終わっていません。\n理由: 句点は文の境界を明確にし、読み手の理解を助けます\n修正: 適切な文末表現で文を完結させ、句点を追加してください\n例: 「〜です。」「〜ます。」「〜でした。」など",
+      "fact-check (title_overclaim, contradicted): 「見積もりの「保守費用」が高いか安いか、発注前に確認したい4つのこと：引き継ぎ案件の経験から」 — タイトルは「引き継ぎ案件の経験」を根拠にしているように読めます。しかし本文では、保守の運用実績は書かないと明言しています。プロフィールにも引き継ぎ案件の記載はありません。本文の経験は開発案件のみです。 Fix: 副題を「開発案件の経験から考える」などに変更する。"
+    ],
+    "file": "off-zenn/maintenance-cost-estimate-check.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 30,
+      "output_tokens": 17726,
+      "cache_read_input_tokens": 17874,
+      "cache_creation_input_tokens": 100314,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.43
   }
 ]

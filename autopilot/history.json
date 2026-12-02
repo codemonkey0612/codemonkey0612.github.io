@@ -832,5 +832,26 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.26
+  },
+  {
+    "date": "2026-12-04 09:00",
+    "pillar": "ai-software",
+    "written_at": "2026-12-02T15:37:44.131Z",
+    "zenn": true,
+    "slug": "rag-permission-filter-before-llm",
+    "title": "RAGの検索結果を「権限で絞ってから」LLMに渡す：マルチテナントSaaSで私が採る実装順",
+    "service": "ai-chatbot",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "file": "articles/rag-permission-filter-before-llm.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 20,
+      "output_tokens": 17155,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 76868,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.36
   }
 ]

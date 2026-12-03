@@ -876,5 +876,29 @@
       "web_search_requests": 18
     },
     "cost_usd": 0.81
+  },
+  {
+    "date": "2026-12-05 09:00",
+    "pillar": "news",
+    "written_at": "2026-12-03T20:11:06.638Z",
+    "zenn": false,
+    "slug": "ipa-security-alert-vendor-questions",
+    "title": "IPAの新着セキュリティ情報を見たら、発注先に聞く3つのこと：非エンジニア向け確認手順",
+    "service": "quality",
+    "status": "failed",
+    "problems": [
+      "textlint (line 144): 文末が\"。\"で終わっていません。\n理由: 句点は文の境界を明確にし、読み手の理解を助けます\n修正: 適切な文末表現で文を完結させ、句点を追加してください\n例: 「〜です。」「〜ます。」「〜でした。」など",
+      "fact-check (self_claim, unsupported): 「私は「不具合調査・コードレビュー・セキュリティ診断」をお仕事としてお受けしています。」 — プロフィールにはこのサービス内容の記載がありません。セキュリティ関連の実績と資格はあります。 Fix: プロフィールに沿って、受けられる業務の範囲を確認のうえ記載してください。"
+    ],
+    "file": "off-zenn/ipa-security-alert-vendor-questions.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 52,
+      "output_tokens": 17555,
+      "cache_read_input_tokens": 188776,
+      "cache_creation_input_tokens": 103385,
+      "web_search_requests": 10
+    },
+    "cost_usd": 0.57
   }
 ]

@@ -87,3 +87,7 @@ excel-dependency-before-systemizing:
   url: https://bsky.app/profile/naviwork.bsky.social/post/3n3qbutkp7r2i
   uri: at://did:plc:kubwclkx7cmwzz4zy6uyrmuq/app.bsky.feed.post/3n3qbutkp7r2i
   at: 2026-12-03T03:00:16.502Z
+rag-permission-filter-before-llm:
+  url: https://bsky.app/profile/naviwork.bsky.social/post/3n3sic62amj2p
+  uri: at://did:plc:kubwclkx7cmwzz4zy6uyrmuq/app.bsky.feed.post/3n3sic62amj2p
+  at: 2026-12-04T00:00:24.711Z

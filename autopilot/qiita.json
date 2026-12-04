@@ -540,5 +540,41 @@
       "web_search_requests": 1
     },
     "cost_usd": 0.27
+  },
+  {
+    "date": "2026-12-05 09:00",
+    "zenn": "off-zenn/movable-type-os-command-injection-ipa.md",
+    "written_at": "2026-12-04T19:13:53.265Z",
+    "title": "Movable TypeのmtーwizardをPythonで棚卸しする：自社環境の露出確認とログ点検",
+    "file": "qiita/movable-type-os-command-injection-ipa.md",
+    "status": "scheduled",
+    "fact_check_warnings": 2,
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 36,
+      "output_tokens": 9588,
+      "cache_read_input_tokens": 158391,
+      "cache_creation_input_tokens": 65339,
+      "web_search_requests": 3
+    },
+    "cost_usd": 0.32
+  },
+  {
+    "date": "2026-12-06 09:00",
+    "zenn": "off-zenn/excel-aggregation-error-proof-process.md",
+    "written_at": "2026-12-04T19:13:53.265Z",
+    "title": "Pandas×SQLiteで二重取り込みを物理的に防ぐ：複数Excel取り込みの冪等化",
+    "file": "qiita/excel-aggregation-error-proof-process.md",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 16,
+      "output_tokens": 10692,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 56818,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.25
   }
 ]

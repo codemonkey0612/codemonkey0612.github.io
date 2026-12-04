@@ -923,5 +923,47 @@
       "web_search_requests": 13
     },
     "cost_usd": 0.77
+  },
+  {
+    "date": "2026-12-05 09:00",
+    "pillar": "news",
+    "written_at": "2026-12-04T19:13:53.265Z",
+    "zenn": false,
+    "slug": "movable-type-os-command-injection-ipa",
+    "title": "Movable TypeのOSコマンドインジェクション注意喚起：「乗っ取り型」の意味と今週の動き方",
+    "service": "quality",
+    "status": "scheduled",
+    "fact_check_warnings": 5,
+    "file": "off-zenn/movable-type-os-command-injection-ipa.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 42,
+      "output_tokens": 8397,
+      "cache_read_input_tokens": 238516,
+      "cache_creation_input_tokens": 53657,
+      "web_search_requests": 9
+    },
+    "cost_usd": 0.36
+  },
+  {
+    "date": "2026-12-06 09:00",
+    "pillar": "sme",
+    "written_at": "2026-12-04T19:13:53.265Z",
+    "zenn": false,
+    "slug": "excel-aggregation-error-proof-process",
+    "title": "複数Excelの月次集計を約75%減らした案件から考える、入力ミスが起きない手順の作り方",
+    "service": "system",
+    "status": "scheduled",
+    "fact_check_warnings": 1,
+    "file": "off-zenn/excel-aggregation-error-proof-process.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 22,
+      "output_tokens": 10038,
+      "cache_read_input_tokens": 18076,
+      "cache_creation_input_tokens": 69667,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.28
   }
 ]

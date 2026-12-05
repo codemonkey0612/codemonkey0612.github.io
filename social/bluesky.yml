@@ -91,3 +91,7 @@ rag-permission-filter-before-llm:
   url: https://bsky.app/profile/naviwork.bsky.social/post/3n3sic62amj2p
   uri: at://did:plc:kubwclkx7cmwzz4zy6uyrmuq/app.bsky.feed.post/3n3sic62amj2p
   at: 2026-12-04T00:00:24.711Z
+movable-type-os-command-injection-ipa:
+  url: https://bsky.app/profile/naviwork.bsky.social/post/3n3vcsv32h22r
+  uri: at://did:plc:kubwclkx7cmwzz4zy6uyrmuq/app.bsky.feed.post/3n3vcsv32h22r
+  at: 2026-12-05T03:00:22.981Z

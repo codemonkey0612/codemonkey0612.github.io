@@ -965,5 +965,26 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.28
+  },
+  {
+    "date": "2026-12-07 09:00",
+    "pillar": "ai-software",
+    "written_at": "2026-12-05T19:13:46.325Z",
+    "zenn": false,
+    "slug": "rag-tenant-test-checklist",
+    "title": "RAGの「検索→生成」を権限・参照元・拒否判定で検証する：マルチテナントSaaSで私が決めるテスト観点5つ",
+    "service": "ai-chatbot",
+    "status": "scheduled",
+    "fact_check_warnings": 1,
+    "file": "off-zenn/rag-tenant-test-checklist.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 30,
+      "output_tokens": 22027,
+      "cache_read_input_tokens": 9068,
+      "cache_creation_input_tokens": 105364,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.49
   }
 ]

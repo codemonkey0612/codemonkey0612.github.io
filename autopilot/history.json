@@ -986,5 +986,26 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.49
+  },
+  {
+    "date": "2026-12-08 09:00",
+    "pillar": "news",
+    "written_at": "2026-12-06T00:57:35.233Z",
+    "zenn": false,
+    "slug": "openai-anthropic-post-quantum-statement",
+    "title": "OpenAIとAnthropicが暗号移行を2027年前半へ前倒し：中小企業が今すぐ発注先に聞くこと",
+    "service": "ai-infra",
+    "status": "scheduled",
+    "fact_check_warnings": 1,
+    "file": "off-zenn/openai-anthropic-post-quantum-statement.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 42,
+      "output_tokens": 11967,
+      "cache_read_input_tokens": 177186,
+      "cache_creation_input_tokens": 77481,
+      "web_search_requests": 11
+    },
+    "cost_usd": 0.46
   }
 ]

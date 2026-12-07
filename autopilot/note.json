@@ -446,5 +446,23 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.31
+  },
+  {
+    "date": "2026-12-09 09:00",
+    "zenn": "articles/inventory-sync-before-automation.md",
+    "written_at": "2026-12-07T01:52:37.121Z",
+    "title": "在庫自動化の発注前に、決めたい4つのことと発注先への7つの質問",
+    "file": "note-src/inventory-sync-before-automation.md",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 24,
+      "output_tokens": 10935,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 78915,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.31
   }
 ]

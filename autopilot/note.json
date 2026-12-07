@@ -425,5 +425,26 @@
       "web_search_requests": 2
     },
     "cost_usd": 0.27
+  },
+  {
+    "date": "2026-12-09 09:00",
+    "zenn": "articles/inventory-sync-before-automation.md",
+    "written_at": "2026-12-07T01:12:19.969Z",
+    "title": "【保存版】在庫管理をExcelからやめたい方へ。発注前に発注先へ聞く7つの質問",
+    "file": "note-src/inventory-sync-before-automation.md",
+    "status": "failed",
+    "problems": [
+      "textlint (line 75): 箇条書き: \"である\"調 でなければなりません\n=> \"である\"調 であるべき箇所に、次の \"ですます\"調 の箇所があります: \"ます）\"\nTotal:\nである  : 0\nですます: 1\n",
+      "fact-check (self_claim, unsupported): 「ただ、私の経験では仕組みに原因があることが多いです。」 — プロフィールには、在庫のずれの原因について複数案件で見た傾向は書かれていません。 Fix: 「一般に、仕組みに原因があることも多いと考えられます。私ならまず仕組みを疑います。」と書き換えてください。"
+    ],
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 24,
+      "output_tokens": 11063,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 78851,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.31
   }
 ]

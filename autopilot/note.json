@@ -464,5 +464,23 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.31
+  },
+  {
+    "date": "2026-12-10 09:00",
+    "zenn": "off-zenn/rag-error-split-retrieval-generation.md",
+    "written_at": "2026-12-08T06:26:53.040Z",
+    "title": "社内AIの「間違い」は2種類ある。原因を切り分けて直す考え方",
+    "file": "note-src/rag-error-split-retrieval-generation.md",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 16,
+      "output_tokens": 5546,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 53943,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.19
   }
 ]

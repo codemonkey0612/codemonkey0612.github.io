@@ -1028,5 +1028,26 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.37
+  },
+  {
+    "date": "2026-12-10 09:00",
+    "pillar": "ai-software",
+    "written_at": "2026-12-08T06:26:53.040Z",
+    "zenn": false,
+    "slug": "rag-error-split-retrieval-generation",
+    "title": "RAGの「検索→生成」を2段階で評価する：検索ミスと生成ミスをPythonで切り分ける",
+    "service": "ai-chatbot",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "file": "off-zenn/rag-error-split-retrieval-generation.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 28,
+      "output_tokens": 13761,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 97389,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.38
   }
 ]

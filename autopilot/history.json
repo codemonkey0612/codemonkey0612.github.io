@@ -1049,5 +1049,26 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.38
+  },
+  {
+    "date": "2026-12-11 09:00",
+    "pillar": "sme",
+    "written_at": "2026-12-09T04:06:52.791Z",
+    "zenn": false,
+    "slug": "excel-automation-prepare-materials",
+    "title": "Excelでの手作業を約75%減らした案件から考える、システム化を頼む前に用意したい3つの資料",
+    "service": "system",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "file": "off-zenn/excel-automation-prepare-materials.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 14,
+      "output_tokens": 5014,
+      "cache_read_input_tokens": 18322,
+      "cache_creation_input_tokens": 43135,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.16
   }
 ]

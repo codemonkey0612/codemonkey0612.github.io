@@ -354,6 +354,15 @@ test("search verification and analytics tags come from profile.yml, and the cont
   assert.doesNotMatch(on["contact/index.html"], /cloudflareinsights/);
 });
 
+test("the IndexNow key file is published at the site root, and only when profile.yml has a key", () => {
+  const profile = loadProfile();
+  const off = renderSite(loadSite({ root: ROOT, profile: { ...profile, indexnow: "" }, today }));
+  assert.deepEqual(Object.keys(off).filter((f) => f.endsWith(".txt")).sort(), ["llms.txt", "robots.txt"]);
+  const on = renderSite(loadSite({ root: ROOT, profile: { ...profile, indexnow: "abcdef0123456789" }, today }));
+  assert.equal(on["abcdef0123456789.txt"], "abcdef0123456789");
+  assert.throws(() => renderSite(loadSite({ root: ROOT, profile: { ...profile, indexnow: "../x" }, today })), /indexnow/);
+});
+
 test("confidential projects: a page each, no client name, nothing beyond the record", () => {
   const profile = loadProfile();
   const site = loadSite({ root: ROOT, profile, today });

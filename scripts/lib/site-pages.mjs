@@ -2051,6 +2051,11 @@ export function renderSite(site) {
   const routes = ["", "works/", ...site.works.all.map((w) => `works/${w.id}/`), ...(site.profile.cases ?? []).map((c) => `works/${c.id}/`), "services/", ...site.services.map((s) => `services/${s.id}/`), "prices/", "about/", "reviews/", "contact/"];
   files["sitemap.xml"] = renderSitemap(site, routes);
   files["robots.txt"] = `User-agent: *\nAllow: /\n\nSitemap: ${new URL("sitemap.xml", site.profile.site_url).href}\n`;
+  const indexNowKey = String(site.profile.indexnow ?? "").trim();
+  if (indexNowKey) {
+    if (!/^[A-Za-z0-9-]{8,128}$/.test(indexNowKey)) throw new Error("profile.yml indexnow: 8–128 letters, digits or hyphens");
+    files[`${indexNowKey}.txt`] = indexNowKey;
+  }
   return files;
 }
 

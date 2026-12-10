@@ -35,6 +35,9 @@ site_verification:
 # token from the snippet's data-cf-beacon='{"token": "…"}'. Left empty, no analytics script is added.
 analytics:
   cloudflare: ""
+# IndexNow (Bing, Yandex, Naver, Seznam): the site publishes this key at /<key>.txt so URL
+# submissions to api.indexnow.org are accepted as the owner's. Public by design; not a secret.
+indexnow: "5d5ce7b3b6e8feb5f969ca583d90abb5"
 persona: 私           # the one first-person word used in every post
 
 # Facts posts may mention. The fact-checker treats everything below (facts,

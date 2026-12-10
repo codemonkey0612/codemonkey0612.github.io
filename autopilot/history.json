@@ -1070,5 +1070,26 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.16
+  },
+  {
+    "date": "2026-12-12 09:00",
+    "pillar": "case-story",
+    "written_at": "2026-12-10T08:17:13.293Z",
+    "zenn": false,
+    "slug": "multitenant-agent-saas-boundaries",
+    "title": "AIエージェント基盤にエージェントを足し続けられる構成にした話：マルチテナントSaaSで私が分けた3つの境界",
+    "service": "ai-apps",
+    "status": "scheduled",
+    "fact_check_warnings": 2,
+    "file": "off-zenn/multitenant-agent-saas-boundaries.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 20,
+      "output_tokens": 16313,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 77926,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.36
   }
 ]

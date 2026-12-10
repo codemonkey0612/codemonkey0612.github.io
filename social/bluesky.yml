@@ -111,3 +111,7 @@ inventory-sync-before-automation:
   url: https://bsky.app/profile/naviwork.bsky.social/post/3n472mmzlrg2i
   uri: at://did:plc:kubwclkx7cmwzz4zy6uyrmuq/app.bsky.feed.post/3n472mmzlrg2i
   at: 2026-12-09T00:00:20.590Z
+rag-error-split-retrieval-generation:
+  url: https://bsky.app/profile/naviwork.bsky.social/post/3n4bv5ey4562a
+  uri: at://did:plc:kubwclkx7cmwzz4zy6uyrmuq/app.bsky.feed.post/3n4bv5ey4562a
+  at: 2026-12-10T03:00:18.891Z

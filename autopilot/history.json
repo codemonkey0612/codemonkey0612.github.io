@@ -1112,5 +1112,14 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.28
+  },
+  {
+    "date": "2026-12-13 09:00",
+    "slug": "ec-inventory-product-master-unify",
+    "title": "複数チャネルの在庫更新を約80%自動化した案件で、商品コードの食い違いを先に潰した話",
+    "file": "off-zenn/ec-inventory-product-master-unify.md",
+    "written_at": "2026-12-11T10:53:41.640Z",
+    "status": "zenn refused",
+    "cost_usd": 0
   }
 ]

@@ -1091,5 +1091,26 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.36
+  },
+  {
+    "date": "2026-12-13 09:00",
+    "pillar": "case-story",
+    "written_at": "2026-12-11T09:43:46.001Z",
+    "zenn": true,
+    "slug": "ec-inventory-product-master-unify",
+    "title": "複数チャネルの在庫更新を約80%自動化した案件で、商品コードの食い違いを先に潰した話",
+    "service": "system",
+    "status": "scheduled",
+    "fact_check_warnings": 1,
+    "file": "articles/ec-inventory-product-master-unify.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 20,
+      "output_tokens": 10770,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 68886,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.28
   }
 ]

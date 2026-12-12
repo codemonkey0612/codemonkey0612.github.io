@@ -1121,5 +1121,26 @@
     "written_at": "2026-12-11T10:53:41.640Z",
     "status": "zenn refused",
     "cost_usd": 0
+  },
+  {
+    "date": "2026-12-14 09:00",
+    "pillar": "case-story",
+    "written_at": "2026-12-12T10:07:08.243Z",
+    "zenn": true,
+    "slug": "excel-desktop-tool-pyside-pandas",
+    "title": "複数Excelの手作業を約75%減らした案件から考える、非エンジニアが使い続けられる業務ツールの作り方",
+    "service": "system",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "file": "articles/excel-desktop-tool-pyside-pandas.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 20,
+      "output_tokens": 18909,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 73318,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.37
   }
 ]

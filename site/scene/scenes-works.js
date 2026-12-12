@@ -1,4 +1,4 @@
-// Hero sculptures of the sixteen case studies (/works/<id>/). Real images appear only inside
+// Hero sculptures of the seventeen case studies (/works/<id>/). Real images appear only inside
 // frames (live-site screenshots, Lancers covers); every drawn interface is placeholder lines.
 import * as S from "./symbols.js";
 
@@ -643,6 +643,95 @@ export default {
       });
       light(ctx, K, 2.8, "#4f7fe6", 0.45, 0, 0.6, -2);
       rib(ctx, K, [[-6, -1.6, 1.4], [-3.4, -1.2, 1.2], [-2.1, -0.5, 0.4], [-0.7, 0.05, -0.05], [0.7, 0.6, -0.5], [2.1, 1.15, -0.95], [3.4, 1.9, -1.4], [6, 2.6, -2.4]], { width: 0.1, twist: Math.PI * 1.2 });
+    },
+  },
+  // 17 Shopify×eSIM×LINE連携 — one gold ribbon from a paid shopping bag, through a glass eSIM card, to a phone whose chat holds the setup QR code (pearl, fresh green).
+  "work-esim-line": {
+    mood: "pearl",
+    accent: "#9fe0b8",
+    glows: [[0.72, 0.42, 0.42, "#cdeedd", 0.6], [0.88, 0.78, 0.3, "#ffe7c4", 0.45], [0.2, 0.3, 0.4, "#e4f2ff", 0.5]],
+    floor: -1.7,
+    floorOptions: { strength: 0.3, ripple: 0 },
+    view: { target: [0, -0.1, 0], distance: 10, elevation: 6, size: 5.4 },
+    build(ctx, K) {
+      const { THREE } = K;
+      // the purchase: a frosted bag, paid (gold check above it)
+      const bag = S.bag({ mat: K.frost({ tint: "#dff2e6" }) });
+      bag.scale.setScalar(1.25);
+      bag.position.set(-2.3, -0.55, 0.7);
+      bag.rotation.y = 0.35;
+      ctx.root.add(bag);
+      K.float(ctx, bag, { amp: 0.04, period: 9 });
+      const paid = S.check({ size: 0.42 });
+      paid.position.set(-2.3, 0.75, 0.8);
+      ctx.root.add(paid);
+      K.float(ctx, paid, { amp: 0.06, period: 7, phase: 1 });
+      // the eSIM: a glass card with a cut corner and a gold contact pad
+      const w = 1.0, h = 1.3, cut = 0.3, r = 0.08;
+      const card = new THREE.Shape();
+      card.moveTo(-w / 2 + r, -h / 2);
+      card.lineTo(w / 2 - r, -h / 2);
+      card.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
+      card.lineTo(w / 2, h / 2 - cut);
+      card.lineTo(w / 2 - cut, h / 2);
+      card.lineTo(-w / 2 + r, h / 2);
+      card.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
+      card.lineTo(-w / 2, -h / 2 + r);
+      card.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+      const sim = new THREE.Group();
+      sim.add(mesh(K.extrude(card, { size: h, depth: 0.08, bevel: 0.02 }), lux(K, "#cfeedd", 0.14, { thickness: 0.5 })));
+      const pad = at(mesh(K.extrudeRect(0.5, 0.42, 0.06, 0.03), K.gold({ roughness: 0.25 })), 0, -0.08, 0.06);
+      sim.add(pad);
+      for (const [x, y, bw, bh] of [[0, -0.01, 0.5, 0.012], [0, -0.15, 0.5, 0.012], [0, -0.08, 0.012, 0.42]])
+        sim.add(at(mesh(new THREE.BoxGeometry(bw, bh, 0.02), K.glow("#fff3d6", 1.2)), x, y, 0.1));
+      sim.position.set(-0.15, 0.35, 0.2);
+      sim.rotation.set(-0.08, 0.18, -0.06);
+      ctx.root.add(sim);
+      K.float(ctx, sim, { amp: 0.05, period: 8, phase: 2 });
+      light(ctx, K, 1.6, "#8fe0b0", 0.4, -0.15, 0.35, -0.8);
+      // the customer's LINE: a chat with the setup QR code
+      const rnd = K.rng(17);
+      const chat = (g, W, H) => {
+        K.paint.bg(g, W, H, "rgba(255,255,255,.92)", "rgba(232,246,238,.85)");
+        g.fillStyle = "#3dbb6e";
+        g.fillRect(0, 0, W, H * 0.09);
+        K.paint.lines(g, W * 0.08, H * 0.035, [W * 0.36], { height: H * 0.02, color: "rgba(255,255,255,.9)" });
+        g.fillStyle = "rgba(255,255,255,.95)";
+        g.beginPath();
+        g.roundRect(W * 0.08, H * 0.13, W * 0.62, H * 0.07, 14);
+        g.fill();
+        K.paint.lines(g, W * 0.14, H * 0.155, [W * 0.44], { height: H * 0.018 });
+        g.fillStyle = "rgba(196,236,210,.95)";
+        g.beginPath();
+        g.roundRect(W * 0.16, H * 0.25, W * 0.76, H * 0.5, 18);
+        g.fill();
+        const s = W * 0.6, x0 = W * 0.24, y0 = H * 0.28, m = s / 21;
+        g.fillStyle = "#fff";
+        g.fillRect(x0 - m, y0 - m, s + 2 * m, s + 2 * m);
+        g.fillStyle = "#1e3a5f";
+        for (let r = 0; r < 21; r++)
+          for (let c = 0; c < 21; c++) if (!((r < 8 && c < 8) || (r < 8 && c > 12) || (r > 12 && c < 8)) && rnd() < 0.46) g.fillRect(x0 + c * m, y0 + r * m, m, m);
+        for (const [c, r] of [[0, 0], [14, 0], [0, 14]]) {
+          g.fillStyle = "#1e3a5f";
+          g.fillRect(x0 + c * m, y0 + r * m, 7 * m, 7 * m);
+          g.fillStyle = "#fff";
+          g.fillRect(x0 + (c + 1) * m, y0 + (r + 1) * m, 5 * m, 5 * m);
+          g.fillStyle = "#1e3a5f";
+          g.fillRect(x0 + (c + 2) * m, y0 + (r + 2) * m, 3 * m, 3 * m);
+        }
+        K.paint.lines(g, W * 0.24, H * 0.69, [W * 0.4], { height: H * 0.018, color: "rgba(40,120,80,.6)" });
+        K.paint.pill(g, W * 0.3, H * 0.84, W * 0.4, H * 0.06, "#3dbb6e");
+      };
+      const phone = S.phone(chat, { w: 1.05, h: 2.05 });
+      phone.position.set(2.05, 0.55, -0.35);
+      phone.rotation.y = -0.3;
+      ctx.root.add(phone);
+      K.float(ctx, phone, { amp: 0.04, period: 9, phase: 3 });
+      light(ctx, K, 2.0, "#9fe0b8", 0.42, 2.05, 0.5, -1.4);
+      const p = K.plinth(1.1, 0.1, { steps: 1 });
+      p.position.set(-2.3, -1.45, 0.7);
+      ctx.root.add(p);
+      rib(ctx, K, [[-6, -1.5, 1.4], [-3.4, -1.25, 1.3], [-2.3, -0.9, 1.1], [-1.1, -0.45, 0.7], [-0.15, -0.35, 0.5], [0.9, -0.2, 0.2], [2.05, -0.65, 0.1], [3.4, 0.6, -0.8], [6, 2.0, -1.8]], { width: 0.2, twist: Math.PI * 1.8, dust: 90 });
     },
   },
 };

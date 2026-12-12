@@ -2,13 +2,14 @@
 #   sites:   live websites you took part in developing (as you told me on 2026-11-08).
 #            `made` = the part you built (a short noun, shown on cards and the home page);
 #            `role` = the same as a sentence (case page).
-#   lancers: your 14 Lancers portfolio items. Each is backed by client reviews
+#   lancers: your 15 Lancers portfolio items. Each is backed by client reviews
 #            (`reviews` = ids in profile.yml testimonials), so visitors can check them.
 # `service` links a work to a service page; `featured` ones appear on the home page;
 # images live in site/assets/: media/works/ holds the live-site screenshots,
 # media/portfolio/ your own Lancers portfolio images (from ~/dev/note/portfolio).
 # short/en/color: the case-study page title, English accent line and accent colour (2026-11-10 redesign).
-# Generated from ~/dev/note/lancers-portfolio/items.mjs on 2026-11-08; keep the two in sync.
+# Generated from ~/dev/note/lancers-portfolio/items.mjs on 2026-11-08 (esim-line added 2026-12-12);
+# keep the two in sync.
 
 sites:
   - id: go-to-market
@@ -40,6 +41,63 @@ sites:
     top: media/works/a-worker-top.webp
     phone: media/works/a-worker-phone.webp
 lancers:
+  - id: esim-line
+    short: "eSIM自動発行"
+    en: "FROM CHECKOUT TO LINE"
+    color: "#6fd39a"
+    featured: true
+    service: shopify
+    headline: Shopify・eSIM・LINE連携システムの開発
+    title: ShopifyとeSIM発行API・LINEを連携し、eSIMの自動発行とLINE送信を実現しました
+    subtitle: 決済の完了をきっかけにeSIMを自動で発行し、設定用QRコードをお客様のLINEへ自動でお届けする仕組みを開発
+    points:
+      - 決済完了をきっかけにeSIMを自動発行
+      - 設定用QRコードをLINEへ自動送信
+      - LINEと購入情報の紐づけを設計
+    cover: media/portfolio/esim-line.webp
+    category: AI・システム開発・運用 ＞ APIインテグレーション・外部連携開発
+    industry: IT・通信・インターネット
+    days: null
+    price: 100000
+    job: 5628897
+    reviews:
+      - lancers-job-5628897
+    keywords:
+      - Shopify
+      - API連携
+      - eSIM
+      - LINE公式アカウント
+      - LINE Messaging API
+      - 外部連携
+      - 自動化
+      - QRコード
+      - ECサイト
+      - システム開発
+    body: |-
+      eSIMを販売するECサイト（Shopify）の開店に向けて、購入後のeSIMの発行とお客様へのご案内を自動化するシステムを開発しました。少人数でも運営できる仕組みづくりが目的のご依頼です。
+
+      【システムの流れ】
+      1. お客様がShopifyでeSIMを購入し、決済を完了
+      2. 決済の完了をきっかけに、卸元のeSIM発行APIでeSIMを自動で発行
+      3. eSIMの設定用QRコードを、お客様のLINEのトーク画面へ自動で送信
+
+      【担当した内容】
+      ・Shopify、eSIM発行API、LINE公式アカウントを連携するシステムの設計・開発
+      ・Shopifyの商品と卸元のeSIMプランを紐づける設定・管理機能
+      ・決済の完了をきっかけにした、eSIMの自動発行
+      ・設定用QRコードの、LINEへの自動送信
+      ・お客様のLINEアカウントとShopifyの購入情報を結びつける仕組み（導線からご相談して設計）
+      ・動作確認・テストから公開に向けた対応まで
+
+      【進め方】
+      仕様が決まっていなかった部分は、お客様の使いやすさと運営のしやすさの両方から案を出し、ご相談しながら決めました。テストや確認にもご協力いただき、検収まで進めました。
+
+      【クライアント様のご評価より】
+      「丁寧に対応していただきありがとうございました！こちらの細かいご要望にも応えて頂き、大変助かりました！」
+
+      ※サービス公開前のため、画面や連携先の詳細は掲載を控えています。
+
+      使用技術：Shopify（API連携）／eSIM発行API／LINE公式アカウント（Messaging API）
   - id: stress-ai
     short: "業種別AIアドバイス"   # page title (from the mockup set, checked against the record)
     en: "AI STRESS CHECK"

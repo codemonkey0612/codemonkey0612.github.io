@@ -54,10 +54,10 @@ lancers:
   reviews_url: https://www.lancers.jp/profile/navi_work/feedback
   portfolio_url: https://www.lancers.jp/profile/navi_work/portfolio
   joined: 2026-01-05
-  as_of: 2026-11-08          # the numbers below were read on this date
+  as_of: 2026-12-12          # the numbers below were read on this date
   rank: 認定ランサー
-  jobs: 28件
-  reviews: 26件（満足26件・残念0件）
+  jobs: 29件
+  reviews: 28件（満足28件・残念0件）
   completion_rate: 100%
   repeat_clients: 5人
   reply_rate_24h: 100%
@@ -184,10 +184,16 @@ cases:
     result: 手作業による管理工数を約40%削減し、進捗確認にかかる時間を約60%短縮した。
     stack: [PHP, JavaScript, jQuery, MySQL, HTML/CSS, Linux]
 
-# All client reviews on Lancers (26件, all 満足), newest first, read 2026-11-08.
+# Client reviews on Lancers (all 満足), newest first, read 2026-11-08; the eSIM one added
+# 2026-12-12 from the owner's copy (its review number isn't shown, so its id is the job's).
+# Lancers counts 28; one more review arrived by 2026-12-12 and is not in this list yet.
 # Shown in full on /reviews/; `quote` is the excerpt used on the home and service
 # pages; `featured` ones appear on the home page. Add new reviews at the top.
 testimonials:
+  - id: lancers-job-5628897
+    date: 2026-12-10
+    job: "【システム開発】Shopify×eSIM API×LINE連携｜eSIMの自動発行・LINE送信"
+    comment: "丁寧に対応していただきありがとうございました！こちらの細かいご要望にも応えて頂き、大変助かりました！"
   - id: lancers-5491362
     date: 2026-08-19
     job: "IT・通信・インターネットのWebシステム開発・プログラミング"
@@ -345,8 +351,8 @@ services:
     summary: WordPressでの企業サイト制作・リニューアル・移行・保守、HTML/CSSコーディングまで対応します。
   - id: shopify
     pillar: Web・EC
-    name: Shopify・ECサイト構築
-    summary: Shopifyでのネットショップ構築・移行と、商品数や在庫管理の手間を減らす仕組みづくりを支援します。
+    name: Shopify・MakeShop ECサイト構築
+    summary: Shopify・MakeShopでのネットショップ構築・移行・改修と、購入後の自動処理や在庫管理など、運営の手間を減らす仕組みづくりを支援します。
   - id: system
     pillar: システム開発
     name: Web・業務システム／アプリ開発

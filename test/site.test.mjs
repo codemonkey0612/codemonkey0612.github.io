@@ -126,10 +126,14 @@ test("the site lists every Lancers review and package profile.yml counts", () =>
   const profile = loadProfile();
   const site = loadSite({ root: ROOT, profile, today });
   const count = (s) => Number(/^(\d+)/.exec(s)?.[1]);
-  assert.equal(profile.testimonials.length, count(profile.lancers.reviews), "testimonials vs lancers.reviews");
+  // The list may trail Lancers' count by a review whose text isn't copied yet, never exceed it.
+  const reviews = count(profile.lancers.reviews);
+  assert.ok(profile.testimonials.length <= reviews && profile.testimonials.length >= reviews - 1, `testimonials (${profile.testimonials.length}) vs lancers.reviews (${reviews})`);
   assert.equal(site.lancersPackages.length, count(profile.lancers.packages), "site/packages.yml vs lancers.packages");
   const files = renderSite(site);
   for (const t of profile.testimonials) assert.match(files["reviews/index.html"], new RegExp(`id="${t.id}"`));
+  if (profile.testimonials.length < reviews)
+    assert.match(files["reviews/index.html"], new RegExp(`評価${reviews}件は、すべて「満足」です。そのうち${profile.testimonials.length}件を`), "the reviews page says how many of the total it shows");
   for (const p of site.packages) assert.match(files["prices/index.html"], new RegExp(`menu/detail/${p.id}"`));
   // Lancers-only packages (site: false) appear nowhere on the site.
   const hidden = site.lancersPackages.filter((p) => !p.onSite);

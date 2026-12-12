@@ -1518,7 +1518,7 @@ const STACK = [
   ["AI・LLM", ["OpenAI API", "ChatGPT", "RAG", "LangChain", "ベクトル検索", "AIエージェント"]],
   ["Backend", ["Python", "FastAPI", "Django", "Node.js", "TypeScript", "PHP"]],
   ["Frontend", ["React", "Next.js", "JavaScript", "HTML / CSS"]],
-  ["CMS・EC", ["WordPress", "Elementor", "Shopify"]],
+  ["CMS・EC", ["WordPress", "Elementor", "Shopify", "MakeShop"]],
   ["Cloud・Infra", ["AWS", "Azure", "Google Cloud", "Firebase", "Docker", "Kubernetes", "Terraform"]],
   ["Data・Security", ["PostgreSQL", "MySQL", "Elasticsearch", "OAuth 2.0", "OWASP"]],
 ];
@@ -1778,14 +1778,18 @@ export function renderReviews(site) {
   const workOf = new Map(site.works.lancers.flatMap((w) => w.reviews.map((t) => [t.id, w])));
   const featured = list.find((t) => t.id === "lancers-5413213") ?? list.find((t) => t.featured);
   const values = profile.values ?? [];
-  const description = `${profile.name}がランサーズでいただいた評価${list.length}件を、原文のまま掲載しています。`;
+  // Lancers' count can run ahead of the list (a review arrives before its text is copied here);
+  // the page then says how many of the total it shows rather than calling the list the total.
+  const total = Math.max(Number(/^(\d+)/.exec(l.reviews ?? "")?.[1]) || 0, list.length);
+  const shown = total > list.length ? `${total}件のうち${list.length}件` : `${list.length}件`;
+  const description = `${profile.name}がランサーズでいただいた評価${shown}を、原文のまま掲載しています。`;
   const body = `${stage(site, base, {
     scene: "reviews",
     inner: `    <div class="stage-copy">
       ${crumbs(base, [[null, "お客さまの声"]])}
       <p class="kicker" lang="en">Client Voices</p>
       <h1 class="display">信頼は、<br><em>仕事のあと</em>に残る。</h1>
-      <p class="lead">ランサーズでいただいた評価${list.length}件は、すべて「満足」です。案件名と日付を添えて、原文のまま掲載しています。</p>
+      <p class="lead">ランサーズでいただいた評価${total}件は、すべて「満足」です。${total > list.length ? `そのうち${list.length}件を、` : ""}案件名と日付を添えて、原文のまま掲載しています。</p>
     </div>`,
   })}
 <section class="ch ch-pearl rv${hasSec(site, "sec-silk")}" aria-labelledby="rv-title">

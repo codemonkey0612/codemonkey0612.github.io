@@ -1142,5 +1142,14 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.37
+  },
+  {
+    "date": "2026-12-14 09:00",
+    "slug": "excel-desktop-tool-pyside-pandas",
+    "title": "複数Excelの手作業を約75%減らした案件から考える、非エンジニアが使い続けられる業務ツールの作り方",
+    "file": "off-zenn/excel-desktop-tool-pyside-pandas.md",
+    "written_at": "2026-12-12T19:13:54.232Z",
+    "status": "zenn refused",
+    "cost_usd": 0
   }
 ]

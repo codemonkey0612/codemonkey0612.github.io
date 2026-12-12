@@ -702,5 +702,23 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.2
+  },
+  {
+    "date": "2026-12-14 09:00",
+    "zenn": "articles/excel-desktop-tool-pyside-pandas.md",
+    "written_at": "2026-12-12T10:07:08.243Z",
+    "title": "PySide6とpandasでExcel処理中の画面フリーズを防ぐ：QThreadで進捗表示と中止を実装",
+    "file": "qiita/excel-desktop-tool-pyside-pandas.md",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 16,
+      "output_tokens": 12660,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 58796,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.27
   }
 ]

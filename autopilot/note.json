@@ -536,5 +536,25 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.28
+  },
+  {
+    "date": "2026-12-14 09:00",
+    "zenn": "articles/excel-desktop-tool-pyside-pandas.md",
+    "written_at": "2026-12-12T10:07:08.243Z",
+    "title": "Excel転記の作業時間が約75%減った話｜現場の人が使い続けられるツールにするために私が考える条件",
+    "file": "note-src/excel-desktop-tool-pyside-pandas.md",
+    "status": "failed",
+    "problems": [
+      "fact-check (statistic, unsupported): 「作業量によっては半日かかることもあります。」 — 一般的な所要時間として示されていますが、根拠はありません。この案件の実績値でもプロフィールにありません。 Fix: 「作業量によっては数時間かかることもあります」など控えめにするか、「私の経験では」を外して一般例として示してください。"
+    ],
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 24,
+      "output_tokens": 10002,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 77712,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.29
   }
 ]

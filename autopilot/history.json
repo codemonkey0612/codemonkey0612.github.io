@@ -1151,5 +1151,26 @@
     "written_at": "2026-12-12T19:13:54.232Z",
     "status": "zenn refused",
     "cost_usd": 0
+  },
+  {
+    "date": "2026-12-15 09:00",
+    "pillar": "case-story",
+    "written_at": "2026-12-13T07:58:19.886Z",
+    "zenn": true,
+    "slug": "authz-retest-checklist-after-unification",
+    "title": "認証・認可を統一した案件から考える、権限の「抜け」を再テストで見つける4つの観点",
+    "service": "quality",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "file": "articles/authz-retest-checklist-after-unification.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 28,
+      "output_tokens": 16099,
+      "cache_read_input_tokens": 37261,
+      "cache_creation_input_tokens": 76310,
+      "web_search_requests": 4
+    },
+    "cost_usd": 0.4
   }
 ]

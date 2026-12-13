@@ -574,5 +574,23 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.3
+  },
+  {
+    "date": "2026-12-15 09:00",
+    "zenn": "articles/authz-retest-checklist-after-unification.md",
+    "written_at": "2026-12-13T07:58:19.886Z",
+    "title": "【保存版】ログイン機能を作り直したのに、他人のデータが見えてしまう？再テストの4つの質問",
+    "file": "note-src/authz-retest-checklist-after-unification.md",
+    "status": "scheduled",
+    "fact_check_warnings": 1,
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 16,
+      "output_tokens": 8592,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 56131,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.23
   }
 ]

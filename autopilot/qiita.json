@@ -720,5 +720,26 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.27
+  },
+  {
+    "date": "2026-12-15 09:00",
+    "zenn": "articles/authz-retest-checklist-after-unification.md",
+    "written_at": "2026-12-13T07:58:19.886Z",
+    "title": "Expressの認可漏れを登録簿テストで機械的に防ぐ：ルート定義を強制する設計",
+    "file": "qiita/authz-retest-checklist-after-unification.md",
+    "status": "failed",
+    "problems": [
+      "textlint (line 152): 箇条書き: \"である\"調 でなければなりません\n=> \"である\"調 であるべき箇所に、次の \"ですます\"調 の箇所があります: \"ます。\"\nTotal:\nである  : 3\nですます: 2\n",
+      "textlint (line 152): 箇条書き: \"である\"調 でなければなりません\n=> \"である\"調 であるべき箇所に、次の \"ですます\"調 の箇所があります: \"です\"\nTotal:\nである  : 3\nですます: 2\n"
+    ],
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 24,
+      "output_tokens": 12548,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 82891,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.33
   }
 ]

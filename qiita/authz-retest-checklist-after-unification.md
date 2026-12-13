@@ -1,186 +1,135 @@
 ---
-title: Expressの認可漏れを登録簿テストで機械的に防ぐ：ルート定義を強制する設計
+title: Expressの認可の付け忘れを型とテストで防ぐ：access必須のルート定義
 tags:
   - TypeScript
   - Express
-  - Node.js
   - セキュリティ
-  - Vitest
+  - 認可
+  - vitest
 private: false
 ignorePublish: true
 zenn: articles/authz-retest-checklist-after-unification.md
-status: failed
+published_at: 2026-12-15 09:00
 ---
 
-<!-- autopilot: not posted to Qiita, these checks still failed:
-- textlint (line 152): 箇条書き: "である"調 でなければなりません
-=> "である"調 であるべき箇所に、次の "ですます"調 の箇所があります: "ます。"
-Total:
-である  : 3
-ですます: 2
+認証・認可を共通部品に統一しても、新しく足したルートで認可の付け忘れが起きると、そこが抜け穴になります。この記事では、ルート定義に「アクセス区分」を必須にして、付け忘れをコンパイルとテストで検出する構成を紹介します。
 
-- textlint (line 152): 箇条書き: "である"調 でなければなりません
-=> "である"調 であるべき箇所に、次の "ですます"調 の箇所があります: "です"
-Total:
-である  : 3
-ですます: 2
-
--->
-
-Expressで新しいルートを足したとき、認可ミドルウェアの付け忘れをレビューの目視だけで防ぐのは限界があります。この記事では、ルートを「必ずポリシー付きの登録関数」経由でしか作れないようにします。さらに、登録簿から401と403のテストを自動生成する方法を示します。
-
-私は認証・認可を統一する案件（Node.js、TypeScript、JWT、PostgreSQLの構成）でバックエンドを担当しました。以下のコードはその経験を踏まえた「私ならこう組む」という一般的な例で、案件で書いたコードそのものではありません。
+私は認証・認可の処理を統一する案件に関わりました。そこでの経験から、「共通部品を作ること」と「全ルートが必ず通ること」は別の問題だと考えています。以下の例は、私ならこう組むという一般的なものです。案件で書いたコードそのものではありません。
 
 ## 前提
 
-- Node.js と TypeScript、Express、supertest、Vitest を使う想定である
-- トークン検証は `verifyToken` という自前関数に任せる（中身は本記事の対象外）
-- ロールと操作の対応表が別にあり、`can(role, action)` で判定できるものとする
+- Node.js と TypeScript、Express
+- テストは vitest と supertest
+- 認証トークンの検証は別のミドルウェアで済んでいる想定
 
-## 問題：付け忘れはコードの形では検出できない
+## 問題：「付ける」方式だと付け忘れが見えない
 
-`router.get("/x", handler)` と書くことは、Express上では何も妨げられません。認可を付け忘れても、型エラーにもテスト失敗にもなりません。
+ルートごとに `router.get("/x", requireAuth, handler)` と書く方式では、付け忘れても動いてしまいます。レビューで見落とすと、本番で初めて気づきます。
 
-そこで、認可を「付けるもの」から「付けないと書けないもの」に変えます。
+そこで方針を逆にします。
 
-## 手順1：ポリシー付きの登録関数を作る
+- すべてのルートに `access` を必須の項目として持たせる
+- 公開するものは `"public"` と明示する
+- ガードの付与は登録関数が担い、各ルートでは書かない
 
-```typescript:secure-route.ts
-import type { RequestHandler, Router } from "express";
-import { verifyToken } from "./auth";
-import { can, type Action, type Role } from "./rbac";
+## 実装
 
-export type Policy = { kind: "public" } | { kind: "action"; action: Action };
+### ルート定義と登録関数
+
+```typescript:routes.ts
+import type { Express, RequestHandler } from "express";
+
+export type Access = "public" | "authenticated" | "admin";
 type Method = "get" | "post" | "put" | "patch" | "delete";
 
-export type RouteEntry = { method: Method; path: string; policy: Policy };
-export const registry: RouteEntry[] = [];
-
-const guard = (policy: Policy): RequestHandler => async (req, res, next) => {
-  if (policy.kind === "public") return next();
-  const token = req.headers.authorization?.replace(/^Bearer /, "");
-  const user = token ? await verifyToken(token).catch(() => null) : null;
-  if (!user) return res.status(401).json({ error: "unauthorized" });
-  if (!can(user.role as Role, policy.action)) {
-    return res.status(403).json({ error: "forbidden" });
-  }
-  req.user = user;
-  next();
+export type RouteDef = {
+  method: Method;
+  path: string;
+  access: Access; // 必須。書き忘れると型エラーになる
+  handler: RequestHandler;
 };
 
-export function route(
-  router: Router,
-  method: Method,
-  path: string,
-  policy: Policy,
-  handler: RequestHandler
-): void {
-  registry.push({ method, path, policy });
-  router[method](path, guard(policy), handler);
+type Guards = Record<Exclude<Access, "public">, RequestHandler>;
+
+export function mount(app: Express, defs: RouteDef[], guards: Guards): void {
+  for (const d of defs) {
+    const chain: RequestHandler[] =
+      d.access === "public" ? [] : [guards[d.access]];
+    app[d.method](d.path, ...chain, d.handler);
+  }
 }
 ```
 
-ポイントは3つです。
+`access` が必須なので、書き忘れたルートはビルドで落ちます。`Guards` は `Access` から `"public"` を除いた全区分を持つ必要があります。区分を増やしてガードを実装し忘れた場合も、型エラーになります。
 
-- `policy` が必須引数なので、書き忘れると型エラーになる
-- 公開ルートも `{ kind: "public" }` と明示させる。意図した公開か漏れかを区別できる
-- 登録のたびに `registry` へ記録する。これが後のテストの入力になる
+### ルート一覧
 
-`req.user` の型は、`declare global` などで別途拡張しておいてください。
+```typescript:route-defs.ts
+import type { RouteDef } from "./routes";
+import { getInvoice, health, listUsers } from "./handlers";
 
-使う側は次のようになります。
-
-```typescript:invoices.ts
-import { Router } from "express";
-import { route } from "./secure-route";
-
-export const invoiceRouter = Router();
-
-route(invoiceRouter, "get", "/:id", { kind: "action", action: "invoice:read" },
-  async (req, res) => {
-    // 所有条件つきの取得などをここで行う
-    res.json({ id: req.params.id });
-  });
+export const routeDefs: RouteDef[] = [
+  { method: "get", path: "/health", access: "public", handler: health },
+  { method: "get", path: "/api/invoices/:id", access: "authenticated", handler: getInvoice },
+  { method: "get", path: "/api/users", access: "admin", handler: listUsers },
+];
 ```
 
-## 手順2：登録簿から拒否テストを自動生成する
+`handlers` の中身は省略します。ここで大事なのは、公開ルートの一覧が `access: "public"` の検索だけで出せることです。レビューではその行だけを見れば済みます。
 
-```typescript:registry.test.ts
+### 一覧から自動で作るテスト
+
+```typescript:routes.test.ts
 import request from "supertest";
 import { describe, it, expect } from "vitest";
-import { app } from "./app"; // 全ルーターを読み込む
-import { registry } from "./secure-route";
-import { can } from "./rbac";
-import { tokenFor } from "./test-helpers";
+import { app } from "./app";
+import { routeDefs } from "./route-defs";
+import { tokenFor } from "./test-helpers"; // 役割別のテスト用トークン発行
 
-const roles = ["viewer", "editor", "admin"] as const;
-const concrete = (p: string) => p.replace(/:\w+/g, "dummy");
+const concrete = (p: string) => p.replace(/:\w+/g, "test-id");
 
-describe.each(registry.filter((r) => r.policy.kind === "action"))(
+describe.each(routeDefs.filter((d) => d.access !== "public"))(
   "$method $path",
-  (entry) => {
-    const call = (token?: string) => {
-      const req = request(app)[entry.method](concrete(entry.path));
-      return token ? req.set("Authorization", `Bearer ${token}`) : req;
-    };
-
-    it("トークンなしは401", async () => {
-      expect((await call()).status).toBe(401);
+  (d) => {
+    it("トークンなしは 401", async () => {
+      const res = await request(app)[d.method](concrete(d.path));
+      expect(res.status).toBe(401);
     });
 
-    for (const role of roles) {
-      if (entry.policy.kind !== "action") continue;
-      if (can(role, entry.policy.action)) continue;
-      it(`${role} は403`, async () => {
-        expect((await call(await tokenFor(role))).status).toBe(403);
+    if (d.access === "admin") {
+      it("一般ロールは 403", async () => {
+        const token = await tokenFor("viewer");
+        const res = await request(app)
+          [d.method](concrete(d.path))
+          .set("Authorization", `Bearer ${token}`);
+        expect(res.status).toBe(403);
       });
     }
   }
 );
-
-it("登録簿が空ではない", () => {
-  expect(registry.length).toBeGreaterThan(0);
-});
 ```
 
-新しいルートを `route()` で足すだけで、401と、権限のないロールの403が自動で検証されます。テストを書き足す手間がなくなる点が実務では効きます。
-
-## 手順3：生のルート登録を禁止する
-
-登録簿は、`route()` を通ったものしか知りません。直接 `router.get(` と書かれると素通りします。CIで検出します。
-
-```bash:check-raw-routes.sh
-#!/usr/bin/env bash
-# secure-route.ts 以外での直接登録を検出する
-if grep -rnE "(router|app|Router\(\))\.(get|post|put|patch|delete)\(" src/ \
-   --include=*.ts | grep -v "secure-route.ts" | grep -v "\.test\.ts"; then
-  echo "route() を使わない登録があります"
-  exit 1
-fi
-```
-
-正規表現なので完全ではありません。変数名が違うと拾えないため、ESLintの `no-restricted-syntax` で縛る方法も検討してください。私なら、最終的にはESLintに寄せます。
+ルートを足すと、認可の401/403テストも自動で増えます。ただし正常系や他人のデータのテストは別途必要です。
 
 ## 動作確認
 
-- 手順3の確認：`route()` を使わず `invoiceRouter.get(...)` を1つ足し、スクリプトが失敗することを見る
-- 手順2の確認：認可の判定を一時的に外し、生成テストが赤になることを確かめる
-- 手順1の確認：`route()` のポリシーを `{ kind: "public" }` に変える。`public` はテスト対象から外れるのでテストは通ります。目立つのはレビューの差分だけです
+- `access` を消してビルドし、型エラーになることを確認する
+- 一時的に `getInvoice` の区分を `public` に変え、公開一覧に現れることを差分レビューで確認する
+- ガードを外して実行し、401 のテストが落ちることを確認する
 
-テストが本当に漏れを検出できるかは、手順2の確認で分かります。通るだけのテストは信用しないほうがよいです。
+最後の確認が特に大事です。テストが落ちないなら、そのテストは何も守っていません。
 
 ## 落とし穴
 
-- 所有者チェック（他人のIDの差し替え）は、この仕組みでは検出できない。別途、リソース単位のテストが必要である
-- `dummy` を入れたパスは404になる場合がある。401と403はハンドラーの前に返るので影響しないが、200の確認には使えない
-- ジョブやバッチのようにHTTPを通らない入口は、登録簿の外である
-- `public` は増えやすいので、件数をレビューで見る習慣が要る
+- この方式は「ガードを通ること」までしか保証しない。他人のデータに触れないかは、別途 ID 差し替えのテストが必要
+- `app.use` や `express.static` など、登録関数を通らない入口は対象外。入口の棚卸しは別に行う
+- ジョブやバッチは HTTP を通らないため、同じ考え方で別途確認する
+- 403 と 404 のどちらを返すかは仕様次第。テストの期待値は方針に合わせる
 
 ## まとめ
 
-- 認可は「付けるもの」ではなく「付けないと書けないもの」にする
-- 登録簿を入力にすると、拒否テストを自動で網羅できる
-- 生のルート登録はCIで止める
-- 所有者チェックと非HTTPの入口は、別のテストで補う
+- 認可は「付ける」より「付け忘れを型で許さない」形にすると、レビューが楽になる
+- ルート一覧から401/403のテストを自動生成すると、追加分の漏れを防ぎやすい
+- 私なら、公開ルートの一覧を常に短く保ち、増えたら理由をレビューで必ず確認する
 
-本番では、まずルートの登録経路を一本化することを優先します。そのあとにテストを足すほうが、運用が安定すると考えています。
+統一は仕組みづくりで、検出は仕組みの外側にも目を向ける作業です。両方を CI に入れておくと、安心して変更を重ねられます。

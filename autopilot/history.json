@@ -1172,5 +1172,14 @@
       "web_search_requests": 4
     },
     "cost_usd": 0.4
+  },
+  {
+    "date": "2026-12-15 09:00",
+    "slug": "authz-retest-checklist-after-unification",
+    "title": "認証・認可を統一した案件から考える、権限の「抜け」を再テストで見つける4つの観点",
+    "file": "off-zenn/authz-retest-checklist-after-unification.md",
+    "written_at": "2026-12-13T09:06:02.047Z",
+    "status": "zenn refused",
+    "cost_usd": 0
   }
 ]

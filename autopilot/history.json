@@ -1202,5 +1202,14 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.33
+  },
+  {
+    "date": "2026-12-16 09:00",
+    "slug": "rag-citation-validation-python",
+    "title": "RAGの「引用の正しさ」をテストで守る：参照元IDが検索結果に実在するかをPythonで検証する",
+    "file": "off-zenn/rag-citation-validation-python.md",
+    "written_at": "2026-12-14T19:13:52.164Z",
+    "status": "zenn refused",
+    "cost_usd": 0
   }
 ]

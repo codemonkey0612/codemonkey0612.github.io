@@ -592,5 +592,23 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.23
+  },
+  {
+    "date": "2026-12-16 09:00",
+    "zenn": "articles/rag-citation-validation-python.md",
+    "written_at": "2026-12-14T08:35:59.779Z",
+    "title": "AIの「参照元つき回答」を信じていい？確認する3つの視点",
+    "file": "note-src/rag-citation-validation-python.md",
+    "status": "scheduled",
+    "fact_check_warnings": 2,
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 16,
+      "output_tokens": 6146,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 54275,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.2
   }
 ]

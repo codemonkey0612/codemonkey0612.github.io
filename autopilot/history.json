@@ -1181,5 +1181,26 @@
     "written_at": "2026-12-13T09:06:02.047Z",
     "status": "zenn refused",
     "cost_usd": 0
+  },
+  {
+    "date": "2026-12-16 09:00",
+    "pillar": "ai-software",
+    "written_at": "2026-12-14T08:35:59.779Z",
+    "zenn": true,
+    "slug": "rag-citation-validation-python",
+    "title": "RAGの「引用の正しさ」をテストで守る：参照元IDが検索結果に実在するかをPythonで検証する",
+    "service": "ai-chatbot",
+    "status": "scheduled",
+    "fact_check_warnings": 2,
+    "file": "articles/rag-citation-validation-python.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 20,
+      "output_tokens": 14169,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 73983,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.33
   }
 ]

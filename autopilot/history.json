@@ -1232,5 +1232,14 @@
       "web_search_requests": 17
     },
     "cost_usd": 0.62
+  },
+  {
+    "date": "2026-12-17 09:00",
+    "slug": "microsoft-december-2026-out-of-band-update",
+    "title": "Microsoft 12月の脆弱性、IISは定例外で更新：中小企業が発注先に確認する5つのこと",
+    "file": "off-zenn/microsoft-december-2026-out-of-band-update.md",
+    "written_at": "2026-12-15T19:13:45.148Z",
+    "status": "zenn refused",
+    "cost_usd": 0
   }
 ]

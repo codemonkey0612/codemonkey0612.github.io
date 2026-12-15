@@ -731,7 +731,14 @@ export function renderIndex(site) {
   const quote = (profile.testimonials ?? []).filter((t) => t.quote).sort((x, y) => x.quote.length - y.quote.length)[0];
   const half = Math.ceil(services.length / 2);
   const svcItem = (s) => `<li><a href="${base}services/${esc(s.id)}/">${icon(SVC_ICON[s.id] ?? "chip", "ic svc-ic")}<span class="svc-name">${esc(s.short)}</span><span class="svc-desc">${s.card.map(esc).join("<br>")}</span></a></li>`;
-  const [lead, second] = works.sites;
+  const [lead, siteTwo] = works.sites;
+  // The tablet holds the second live site; with only one, your own product's live screen,
+  // which opens the product itself (it has no case page).
+  const product = works.products[0];
+  const second = siteTwo ?? (product && { ...product, top: product.shot, title_: product.name, external: true });
+  const devHref = (w) => (w.external ? esc(w.url) : `${base}works/${esc(w.id)}/`);
+  const devAttrs = (w) => (w.external ? ' target="_blank" rel="noopener"' : "");
+  const devLabel = (w) => (w.external ? `${esc(workName(w))}を開く（新しいタブ）` : `${esc(workName(w))}の実績を見る`);
   // The first screen's proof, from the Lancers record: rank, reviews (when all are 満足), years.
   const lr = profile.lancers ?? {};
   const rv = /^(\d+)件（満足(\d+)件・残念0件）/.exec(lr.reviews ?? "");
@@ -776,10 +783,10 @@ ${seam(site, base, "seam-hero", ["deco-ribbon", "deco-ribbon-a"])}
     </div>
     <div class="sel-devices" data-reveal>
       <a class="dev-laptop" href="${base}works/${esc(lead.id)}/" aria-label="${esc(workName(lead))}の実績を見る"><span class="dev-screen">${img(site, lead.top, base, { alt: `${workName(lead)}のトップページ` })}</span><span class="dev-base" aria-hidden="true"></span></a>
-      ${second ? `<a class="dev-tablet" href="${base}works/${esc(second.id)}/" aria-label="${esc(workName(second))}の実績を見る"><span class="dev-screen">${img(site, second.top, base, { alt: `${workName(second)}のトップページ` })}</span></a>` : ""}
+      ${second ? `<a class="dev-tablet" href="${devHref(second)}"${devAttrs(second)} aria-label="${devLabel(second)}"><span class="dev-screen">${img(site, second.top, base, { alt: `${workName(second)}のトップページ` })}</span></a>` : ""}
       <span class="sel-orb" aria-hidden="true"></span>
     </div>
-    <ul class="sel-caps">${[lead, second].filter(Boolean).map((w) => `<li><a href="${base}works/${esc(w.id)}/"><b>${esc(workName(w))}</b><span>${esc(workLine(w))}</span>${icon("arrow", "ic sel-cap-ic")}</a></li>`).join("")}</ul>
+    <ul class="sel-caps">${[lead, second].filter(Boolean).map((w) => `<li><a href="${devHref(w)}"${devAttrs(w)}><b>${esc(workName(w))}</b><span>${esc(w.external ? `自社プロダクト・${w.product}` : workLine(w))}</span>${icon(w.external ? "ext" : "arrow", "ic sel-cap-ic")}</a></li>`).join("")}</ul>
   </div>
 </section>
 <section class="strip strip-exp${exNew ? " exp-pilot" : ""}" aria-labelledby="expertise-title">

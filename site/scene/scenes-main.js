@@ -91,6 +91,7 @@ export default {
       const frames = [
         ["media/works/go-to-market-top.webp", 1.6, [0, 0.7, 0.4], 2.9, -0.08],
         ["media/portfolio/stress-ai.webp", 1.278, [-3.0, 0.2, -1.2], 1.9, 0.42],
+        ["media/portfolio/esim-line.webp", 1.278, [2.9, 0.1, -1.0], 2.1, -0.46],
         ["media/portfolio/insurance-lp.webp", 1.278, [-1.6, 2.2, -2.6], 1.4, 0.22],
         ["media/portfolio/web-system.webp", 1.278, [1.9, 2.3, -2.8], 1.4, -0.3],
       ];

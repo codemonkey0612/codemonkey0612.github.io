@@ -306,7 +306,8 @@ test("the home page uses the pilot plates when they exist, and its links survive
   // Selected Work: the two live sites' real screens in a laptop and a tablet, linked to their pages.
   assert.doesNotMatch(home, /sec-home-sel\.webp/, "the baked picture (with a portfolio cover) is not used");
   assert.match(home, /class="dev-laptop" href="\.\/works\/[^"]+\/" aria-label="[^"]+"><span class="dev-screen"><img[^>]+alt="[^"]+"/);
-  assert.match(home, /class="dev-tablet" href="\.\/works\/[^"]+\/" aria-label="[^"]+"><span class="dev-screen"><img[^>]+alt="[^"]+"/);
+  // The tablet: the second live site's case page, or (with one live site) your own product, in a new tab.
+  assert.match(home, /class="dev-tablet" href="(\.\/works\/[^"]+\/"|https:\/\/[^"]+" target="_blank" rel="noopener") aria-label="[^"]+"><span class="dev-screen"><img[^>]+alt="[^"]+"/);
   // Upscaled copies go to large and high-density screens only, through srcset (phones keep the 1× files).
   for (const name of ["sec-home-hero", "sec-home-exp", "sec-home-reel", "sec-home-cta"]) {
     const a = site.art.section(name);

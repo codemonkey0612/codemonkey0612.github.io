@@ -1,4 +1,4 @@
-// Hero sculptures of the seventeen case studies (/works/<id>/). Real images appear only inside
+// Hero sculptures of the sixteen case studies (/works/<id>/). Real images appear only inside
 // frames (live-site screenshots, Lancers covers); every drawn interface is placeholder lines.
 import * as S from "./symbols.js";
 

@@ -1211,5 +1211,26 @@
     "written_at": "2026-12-14T19:13:52.164Z",
     "status": "zenn refused",
     "cost_usd": 0
+  },
+  {
+    "date": "2026-12-17 09:00",
+    "pillar": "news",
+    "written_at": "2026-12-15T02:21:05.813Z",
+    "zenn": true,
+    "slug": "microsoft-december-2026-out-of-band-update",
+    "title": "Microsoft 12月の脆弱性、IISは定例外で更新：中小企業が発注先に確認する5つのこと",
+    "service": "quality",
+    "status": "scheduled",
+    "fact_check_warnings": 4,
+    "file": "articles/microsoft-december-2026-out-of-band-update.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 60,
+      "output_tokens": 14012,
+      "cache_read_input_tokens": 335311,
+      "cache_creation_input_tokens": 96667,
+      "web_search_requests": 17
+    },
+    "cost_usd": 0.62
   }
 ]

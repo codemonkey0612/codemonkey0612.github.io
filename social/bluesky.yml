@@ -135,3 +135,7 @@ authz-retest-checklist-after-unification:
   url: https://bsky.app/profile/naviwork.bsky.social/post/3n4ohi2twcp22
   uri: at://did:plc:kubwclkx7cmwzz4zy6uyrmuq/app.bsky.feed.post/3n4ohi2twcp22
   at: 2026-12-15T03:00:21.903Z
+rag-citation-validation-python:
+  url: https://bsky.app/profile/naviwork.bsky.social/post/3n4qxwztb5o2w
+  uri: at://did:plc:kubwclkx7cmwzz4zy6uyrmuq/app.bsky.feed.post/3n4qxwztb5o2w
+  at: 2026-12-16T03:00:23.745Z

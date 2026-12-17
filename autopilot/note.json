@@ -697,5 +697,23 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.29
+  },
+  {
+    "date": "2026-12-19 09:00",
+    "zenn": "articles/excel-routine-work-before-ai.md",
+    "written_at": "2026-12-17T00:54:56.808Z",
+    "title": "【保存版】Excel作業を約75%減らせた案件で、先に整理したこと",
+    "file": "note-src/excel-routine-work-before-ai.md",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 16,
+      "output_tokens": 6227,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 52693,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.19
   }
 ]

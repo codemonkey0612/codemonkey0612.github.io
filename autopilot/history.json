@@ -1301,5 +1301,26 @@
     "written_at": "2026-12-17T19:13:47.880Z",
     "status": "zenn refused",
     "cost_usd": 0
+  },
+  {
+    "date": "2026-12-20 09:00",
+    "pillar": "ai-software",
+    "written_at": "2026-12-17T23:37:35.631Z",
+    "zenn": true,
+    "slug": "llm-cost-guard-multitenant",
+    "title": "LLM APIの料金を青天井にしない：マルチテナントSaaSで私が入れるテナント別の上限と計測",
+    "service": "ai-apps",
+    "status": "scheduled",
+    "fact_check_warnings": 2,
+    "file": "articles/llm-cost-guard-multitenant.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 28,
+      "output_tokens": 26665,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 112236,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.55
   }
 ]

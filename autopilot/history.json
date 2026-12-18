@@ -1331,5 +1331,28 @@
     "written_at": "2026-12-18T19:13:56.554Z",
     "status": "zenn refused",
     "cost_usd": 0
+  },
+  {
+    "date": "2026-12-21 09:00",
+    "pillar": "news",
+    "written_at": "2026-12-18T23:46:55.802Z",
+    "zenn": false,
+    "slug": "year-end-security-ipa-nco-checklist",
+    "title": "年末年始の前に発注先へ確認を：国家サイバー統括室とIPAの注意喚起、中小企業が頼む4つのこと",
+    "service": "quality",
+    "status": "failed",
+    "problems": [
+      "textlint (line 129): 文末が\"。\"で終わっていません。\n理由: 句点は文の境界を明確にし、読み手の理解を助けます\n修正: 適切な文末表現で文を完結させ、句点を追加してください\n例: 「〜です。」「〜ます。」「〜でした。」など"
+    ],
+    "file": "off-zenn/year-end-security-ipa-nco-checklist.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 60,
+      "output_tokens": 20306,
+      "cache_read_input_tokens": 250713,
+      "cache_creation_input_tokens": 122085,
+      "web_search_requests": 9
+    },
+    "cost_usd": 0.65
   }
 ]

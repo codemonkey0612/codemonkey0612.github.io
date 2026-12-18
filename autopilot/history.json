@@ -1322,5 +1322,14 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.55
+  },
+  {
+    "date": "2026-12-20 09:00",
+    "slug": "llm-cost-guard-multitenant",
+    "title": "LLM APIの料金を青天井にしない：マルチテナントSaaSで私が入れるテナント別の上限と計測",
+    "file": "off-zenn/llm-cost-guard-multitenant.md",
+    "written_at": "2026-12-18T19:13:56.554Z",
+    "status": "zenn refused",
+    "cost_usd": 0
   }
 ]

@@ -1354,5 +1354,26 @@
       "web_search_requests": 9
     },
     "cost_usd": 0.65
+  },
+  {
+    "date": "2026-12-21 09:00",
+    "pillar": "news",
+    "written_at": "2026-12-19T00:30:43.484Z",
+    "zenn": true,
+    "slug": "anthropic-wag-ai-agent-authorization",
+    "title": "AIエージェントに「専用の身分証」を持たせる新標準WAG：発注前に確認したい4つのこと",
+    "service": "ai-consulting",
+    "status": "scheduled",
+    "fact_check_warnings": 3,
+    "file": "articles/anthropic-wag-ai-agent-authorization.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 64,
+      "output_tokens": 19591,
+      "cache_read_input_tokens": 306218,
+      "cache_creation_input_tokens": 114277,
+      "web_search_requests": 12
+    },
+    "cost_usd": 0.66
   }
 ]

@@ -849,5 +849,23 @@
       "web_search_requests": 1
     },
     "cost_usd": 0.28
+  },
+  {
+    "date": "2026-12-21 09:00",
+    "zenn": "articles/anthropic-wag-ai-agent-authorization.md",
+    "written_at": "2026-12-19T00:30:43.484Z",
+    "title": "共有APIキーをやめる第一歩：FastAPIでAIエージェントごとの短命トークンと監査ログを作る",
+    "file": "qiita/anthropic-wag-ai-agent-authorization.md",
+    "status": "scheduled",
+    "fact_check_warnings": 2,
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 56,
+      "output_tokens": 15795,
+      "cache_read_input_tokens": 248637,
+      "cache_creation_input_tokens": 87750,
+      "web_search_requests": 3
+    },
+    "cost_usd": 0.46
   }
 ]

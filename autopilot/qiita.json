@@ -867,5 +867,23 @@
       "web_search_requests": 3
     },
     "cost_usd": 0.46
+  },
+  {
+    "date": "2026-12-22 09:00",
+    "zenn": "articles/live-streaming-recording-ffmpeg-ops.md",
+    "written_at": "2026-12-19T23:00:18.857Z",
+    "title": "録画の動画変換ワーカーが二重実行・放置されない設計：MySQLのSKIP LOCKEDで作る",
+    "file": "qiita/live-streaming-recording-ffmpeg-ops.md",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 32,
+      "output_tokens": 14210,
+      "cache_read_input_tokens": 65643,
+      "cache_creation_input_tokens": 84210,
+      "web_search_requests": 2
+    },
+    "cost_usd": 0.39
   }
 ]

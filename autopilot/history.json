@@ -1375,5 +1375,14 @@
       "web_search_requests": 12
     },
     "cost_usd": 0.66
+  },
+  {
+    "date": "2026-12-21 09:00",
+    "slug": "anthropic-wag-ai-agent-authorization",
+    "title": "AIエージェントに「専用の身分証」を持たせる新標準WAG：発注前に確認したい4つのこと",
+    "file": "off-zenn/anthropic-wag-ai-agent-authorization.md",
+    "written_at": "2026-12-19T19:13:47.823Z",
+    "status": "zenn refused",
+    "cost_usd": 0
   }
 ]

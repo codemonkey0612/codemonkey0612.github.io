@@ -733,5 +733,23 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.22
+  },
+  {
+    "date": "2026-12-21 09:00",
+    "zenn": "off-zenn/anthropic-wag-ai-agent-authorization.md",
+    "written_at": "2026-12-19T19:13:47.823Z",
+    "title": "【保存版】AI導入の発注前に聞いておきたい4つの質問と、新標準WAGの話",
+    "file": "note-src/anthropic-wag-ai-agent-authorization.md",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 28,
+      "output_tokens": 8367,
+      "cache_read_input_tokens": 81287,
+      "cache_creation_input_tokens": 60605,
+      "web_search_requests": 3
+    },
+    "cost_usd": 0.28
   }
 ]

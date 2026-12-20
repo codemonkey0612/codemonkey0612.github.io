@@ -769,5 +769,25 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.3
+  },
+  {
+    "date": "2026-12-23 09:00",
+    "zenn": "articles/first-meeting-with-developer-checklist.md",
+    "written_at": "2026-12-20T23:32:09.975Z",
+    "title": "5つのメモを用意しておくと、開発者との初回打ち合わせが進みやすくなります",
+    "file": "note-src/first-meeting-with-developer-checklist.md",
+    "status": "failed",
+    "problems": [
+      "fact-check (title_overclaim, unsupported): 「5つのメモを用意しておくと、開発者との初回打ち合わせが進みやすくなります」 — 効果を裏付ける調査や実績は本文になく、「進みやすくなります」は経験に基づく見解にとどまります。 Fix: 「〜進みやすくなると考えています」のように和らげる。"
+    ],
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 24,
+      "output_tokens": 10917,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 77898,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.3
   }
 ]

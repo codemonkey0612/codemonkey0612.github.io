@@ -16766,32 +16766,17 @@ body:has(.ask-fab) .fo-base {
     margin-left: 0;
   }
 }
-/* your own products: the same browser-framed card, one wide card centred */
-.prod-sec .sh {
-  margin-bottom: clamp(26px, 3vw, 44px);
-}
-.show-grid.prod-grid {
-  grid-template-columns: minmax(0, 620px);
-  justify-content: center;
-}
-.prod-card .show-name {
-  margin-top: 10px;
-  font-size: clamp(17px, 1.4vw, 21px);
-}
-.prod-desc {
-  font-size: 14px;
-  line-height: 1.7;
-  color: #3d4757;
-}
-@media (max-width: 760px) {
-  .show-grid.prod-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* design works (your Lancers portfolio): picture cards in groups, the rest behind a button */
+/* your Lancers portfolio: picture cards in groups, the rest behind a button */
 .dz-sec {
   background: linear-gradient(180deg, #eef0f6, #f6f4ef);
+}
+/* no heading: start close to the gallery above (beats the inner pages' `main > .ch` padding) */
+body:not(.route-home):not(.route-404) main > .ch.dz-sec,
+main > .ch.dz-sec {
+  padding-top: clamp(28px, 3vw, 48px);
+}
+.dz-sec .wrap > .show-h:first-child {
+  margin-top: 0;
 }
 .dz-grid {
   display: grid;

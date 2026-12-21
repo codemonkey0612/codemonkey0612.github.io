@@ -1,7 +1,8 @@
 # Works on /works/ and the home page:
 #   lancers:  your Lancers portfolio items. Each is backed by client reviews
 #             (`reviews` = ids in profile.yml testimonials), so visitors can check them.
-#   products: your own products (live, opened in a new tab).
+#   products: your own products, on the home page (live, opened in a new tab). Not on /works/
+#             since 2026-12-21, at your request.
 #   sites / showcase: live client websites. Removed on 2026-12-21 at your request
 #             ("remove my live website portfolios … except faq.shanaiai.com"); the code
 #             still supports them, but leave them out unless you ask again. One of them

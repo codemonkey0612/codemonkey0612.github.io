@@ -95,8 +95,8 @@ export function buildKnowledge(site, { faq = [], root = process.cwd() } = {}) {
   ].filter(Boolean));
   const dz = works.designGroups ?? [];
   if (dz.length)
-    add("designs", "デザイン作品（ランサーズのポートフォリオ）", "works/#designs", [
-      `ランサーズのポートフォリオに、架空のサービスを想定したオリジナルのデザイン作品を${works.designs.length}件掲載しています（${dz.map((g) => `${g.ja}${g.items.length}件`).join("、")}）。お客さまのご依頼で制作したものではありません。`,
+    add("designs", "ランサーズのポートフォリオ", "works/#designs", [
+      `ランサーズのポートフォリオに、匠が制作した作品を${works.designs.length}件掲載しています（${dz.map((g) => `${g.ja}${g.items.length}件`).join("、")}）。実績ページで一覧でき、各作品の詳細はランサーズの作品ページで見られます。`,
       // Names in chunks, each a short citable block.
       ...dz.flatMap((g) => {
         const out = [];

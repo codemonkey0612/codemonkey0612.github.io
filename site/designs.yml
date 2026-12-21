@@ -1,8 +1,7 @@
-# Design works on /works/ (デザイン作品): every item of your Lancers portfolio
-# (https://www.lancers.jp/profile/navi_work/portfolio), read there on 2026-12-21: 99 items, in
-# Lancers' order. Each is an original design for a fictional service; each item's Lancers text
-# says so (「架空のサービスを想定したオリジナル作品です」), and the works page says it too.
-# They are not client work: never present them as case studies or real builds.
+# Your Lancers portfolio on /works/: every item of https://www.lancers.jp/profile/navi_work/portfolio,
+# read there on 2026-12-21: 99 items, in Lancers' order, made by you. Shown as your portfolio,
+# with no section heading or intro (you, 2026-12-21: "this is portfolio made by me"); don't label
+# them fictional, and don't present them as client case studies either.
 #   id:    the Lancers portfolio id (the card links to …/profile/navi_work/portfolio_popup/<id>)
 #   group: app (AI・業務システムの画面) | web (Webサイト・LP) | ec (ECサイト)
 #   title: the Lancers title; line: its one-line summary.

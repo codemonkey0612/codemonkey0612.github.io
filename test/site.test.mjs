@@ -429,36 +429,39 @@ test("live sites: each listed site has its screen and opens in a new tab; the co
   assert.match(works, new RegExp(`data-to="${n}"`), "the track record counts them");
 });
 
-test("design works: every Lancers portfolio item, said to be an original for a fictional service, linked to Lancers", () => {
+test("your Lancers portfolio: every item, linked to Lancers, with no heading or intro", () => {
   const site = loadSite({ root: ROOT, profile: loadProfile(), today });
   const files = renderSite(site);
   const works = files["works/index.html"];
   const { designs, designGroups } = site.works;
   assert.equal(designs.length, Number(/^(\d+)/.exec(loadProfile().lancers.portfolio)[1]), "site/designs.yml vs profile.yml lancers.portfolio");
-  assert.match(works, /id="designs"[\s\S]*架空のサービスを想定したオリジナルのデザイン作品です（\d+件）/, "the section says what they are");
+  const sec = /<section [^>]*id="designs"[\s\S]*?<\/section>/.exec(works)?.[0] ?? "";
+  assert.ok(sec, "the portfolio section is on the works page");
+  assert.doesNotMatch(sec, /Design Works|デザイン作品|架空|新しいタブで開きます。<\/p>/, "no heading or intro (you, 2026-12-21)");
+  assert.doesNotMatch(works + files["llms.txt"], /架空のサービス|デザイン作品/, "called your portfolio everywhere");
   for (const w of designs) {
     assert.ok(works.includes(`<li class="dz-card"><a href="https://www.lancers.jp/profile/navi_work/portfolio_popup/${w.id}" target="_blank" rel="noopener">`), `${w.id} links to its Lancers page`);
     assert.ok(works.includes(`src="../${w.shot}"`), `${w.id} shows its picture`);
     assert.ok(!/しました$/.test(w.name) && w.title.startsWith(w.name), `${w.id}: card name "${w.name}"`);
   }
-  assert.equal(designGroups.reduce((t, g) => t + g.items.length, 0), designs.length, "every design is in a group");
-  for (const g of designGroups) assert.ok(works.includes(`${esc(g.ja)}<small>${g.items.length}件</small></h3>`), `${g.ja} has its heading and count`);
+  assert.equal(designGroups.reduce((t, g) => t + g.items.length, 0), designs.length, "every item is in a group");
+  for (const g of designGroups) assert.ok(works.includes(`${esc(g.ja)}<small>${g.items.length}件</small></h2>`), `${g.ja} has its heading and count`);
   assert.equal((works.match(/<details class="dz-more">/g) ?? []).length, designGroups.filter((g) => g.items.length > 8).length, "long groups fold the rest");
-  // The assistant and llms.txt say the same, and never call them client work.
-  assert.match(files["llms.txt"], /デザイン作品（\d+件）.*架空のサービス/);
+  // The assistant and llms.txt list them as your portfolio, never as client work.
+  assert.match(files["llms.txt"], /ポートフォリオ（\d+件）.*匠が制作した作品/);
   const kb = buildKnowledge(site, { root: ROOT }).find((d) => d.id === "designs");
-  assert.ok(kb && kb.blocks[0].includes("お客さまのご依頼で制作したものではありません"), "the assistant knows they are not client work");
+  assert.ok(kb && /匠が制作した作品を\d+件/.test(kb.blocks[0]), "the assistant knows your portfolio");
+  assert.ok(kb.blocks.every((b) => !/ご依頼|お客さま|架空/.test(b)), "neither client work nor fictional");
   for (const w of designs) assert.ok(kb.blocks.some((b) => b.includes(w.name)), `the assistant knows ${w.name}`);
 });
 
-test("your own products: a card on the works page and a link on the home page", () => {
+test("your own products: on the home page, not on the works page", () => {
   const site = loadSite({ root: ROOT, profile: loadProfile(), today });
   const files = renderSite(site);
   const works = files["works/index.html"];
   assert.ok(site.works.products.some((x) => x.url === "https://faq.shanaiai.com/"), "社内FAQ AI is listed");
   for (const x of site.works.products) {
-    assert.ok(works.includes(`<li class="show-card prod-card" data-reveal><a href="${esc(x.url)}" target="_blank" rel="noopener">`), `${x.name} has its card on the works page`);
-    assert.ok(works.includes(`src="../${x.shot}"`), `${x.name} shows its screen`);
+    assert.ok(!works.includes(x.shot) && !/id="products"|prod-card/.test(works), `${x.name} has no section on the works page (you, 2026-12-21)`);
     assert.ok(files["index.html"].includes(`class="sel-product-link" href="${esc(x.url)}" target="_blank" rel="noopener"`), `${x.name} is linked from the home page`);
     assert.ok(files["index.html"].includes(esc(x.product)), `${x.name}'s one-line description is shown`);
     assert.ok(files["llms.txt"].includes(`[${x.name}](${x.url})`), `${x.name} is in llms.txt`);

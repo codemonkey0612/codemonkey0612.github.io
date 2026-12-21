@@ -237,7 +237,7 @@ export function loadSite({ root, profile, today = new Date() }) {
     if (!/^https:\/\//.test(w.url ?? "")) throw new Error(`${where}: url must be https://…`);
     return { ...w, kind: groupOf.get(w.group).ja, shot: asset(w.shot, `${where} shot`), host: new URL(w.url).host.replace(/^www\./, "") };
   });
-  // Your own products: a card on the works page, the home page's laptop and a link beside Selected Work.
+  // Your own products: the home page's laptop and a link beside Selected Work.
   const products = (worksRaw.products ?? []).map((w, i) => {
     const where = `site/works.yml products ${i + 1}`;
     if (!w.name) throw new Error(`${where}: name is required`);
@@ -245,7 +245,7 @@ export function loadSite({ root, profile, today = new Date() }) {
     if (typeof w.product !== "string" || !w.product.trim()) throw new Error(`${where}: product must be a one-line description`);
     return { ...w, shot: asset(w.shot, `${where} shot`), host: new URL(w.url).host.replace(/^www\./, "") };
   });
-  // Design works: your Lancers portfolio (original designs for fictional services), linked to Lancers.
+  // Your Lancers portfolio: every item, linked to its Lancers page.
   const designsFile = path.join(root, "site", "designs.yml");
   const designGroupOf = new Map(DESIGN_GROUPS.map(([key, ja, en]) => [key, { key, ja, en }]));
   const lancersProfile = profile.lancers?.profile_url ?? "https://www.lancers.jp/profile/navi_work";

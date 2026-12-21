@@ -965,7 +965,9 @@ export async function noteCompanions({ root, profile, config, now = new Date(), 
   const { model, fixRounds, budget } = claudeSettings(config);
   const results = [];
   // Every scheduled morning's article, on Zenn or not (`only`: just these slugs), nearest first.
-  const history = readNoteHistory(root);
+  // Tries count per kind: a morning whose usual note article failed twice still gets its design
+  // post (12-23, the day note_portfolio began), and the other way round.
+  const history = readNoteHistory(root).filter((e) => (e.portfolio != null) === Boolean(config.note_portfolio));
   const todo = anchors(root).filter(
     (a) =>
       (!only || only.includes(a.slug)) &&

@@ -355,6 +355,14 @@ test("note_portfolio: a design that fails twice is skipped; when all are feature
   const [next] = await noteCompanions({ root: dir, profile, config: cfg, now: jst("2026-12-21T21:00"), steps, textlint: () => [] });
   assert.deepEqual([next.status, next.portfolio, next.zenn], ["scheduled", "2", "off-zenn/b-morning.md"]);
 
+  // A morning whose usual note article failed twice before note_portfolio began still gets a design.
+  const before = repo({ "site/designs.yml": DESIGNS, ...designFiles(), "off-zenn/d-morning.md": zennWithClosing("2026-12-23 09:00") });
+  const { steps: plainFailing } = noteSteps([report([wrong])]);
+  for (const h of ["19:00", "20:00"]) await noteCompanions({ root: before, profile, config, now: jst(`2026-12-21T${h}`), steps: plainFailing, textlint: () => [] });
+  assert.deepEqual(await noteCompanions({ root: before, profile, config, now: jst("2026-12-21T21:00"), steps: plainFailing, textlint: () => [] }), [], "two plain tries: done");
+  const [design] = await noteCompanions({ root: before, profile, config: cfg, now: jst("2026-12-21T22:00"), steps, textlint: () => [] });
+  assert.deepEqual([design.status, design.portfolio], ["scheduled", "1"]);
+
   const all = repo({ "site/designs.yml": DESIGNS, ...designFiles(["1"]), "off-zenn/c-morning.md": zennWithClosing("2026-12-22 09:00"), "note-src/old.md": "---\ntitle: x\nportfolio: \"1\"\n---\nx\n" });
   const { steps: s2, calls } = portfolioSteps([report()]);
   const [plain] = await noteCompanions({ root: all, profile, config: cfg, now: jst("2026-12-21T19:00"), steps: s2, textlint: () => [] });

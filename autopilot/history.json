@@ -1435,5 +1435,14 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.27
+  },
+  {
+    "date": "2026-12-23 09:00",
+    "slug": "first-meeting-with-developer-checklist",
+    "title": "管理工数を約40%減らした案件から考える、開発者との最初の打ち合わせで伝えたい5つのこと",
+    "file": "off-zenn/first-meeting-with-developer-checklist.md",
+    "written_at": "2026-12-21T08:58:44.510Z",
+    "status": "zenn refused",
+    "cost_usd": 0
   }
 ]

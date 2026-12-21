@@ -789,5 +789,25 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.3
+  },
+  {
+    "date": "2026-12-23 09:00",
+    "zenn": "articles/first-meeting-with-developer-checklist.md",
+    "written_at": "2026-12-21T00:24:05.796Z",
+    "title": "【保存版】開発者との初回打ち合わせ前に、これだけ用意すれば大丈夫な5つ",
+    "file": "note-src/first-meeting-with-developer-checklist.md",
+    "status": "failed",
+    "problems": [
+      "fact-check (title_overclaim, unsupported): 「【保存版】開発者との初回打ち合わせ前に、これだけ用意すれば大丈夫な5つ」 — 「これだけ用意すれば大丈夫」と言い切っていますが、本文の持ち物リストには希望時期・予算感などの6項目目もあり、5つだけでは足りない書き方です。 Fix: 「初回打ち合わせ前に用意しておきたい5つの準備」のように断定を避ける。"
+    ],
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 24,
+      "output_tokens": 9901,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 76698,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.29
   }
 ]

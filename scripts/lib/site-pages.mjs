@@ -846,6 +846,17 @@ ${inquiry(site, base, { label: "プロジェクトを相談する", titleHtml: "
 /** Shown first on the works page (under the headline), so visitors read it before the pictures. */
 const WORKS_NOTE = "ランサーズの案件は、お客さまの画面を載せられないため、案件ごとのイラストで紹介しています（内容と評価はランサーズで確認できます）。";
 const WORKS_NOTE_SITES = "公開中のサイトの画面は撮影時点のものです。";
+// Design works (site/designs.yml): what they are, said wherever they are listed.
+const DESIGNS_NOTE = "ランサーズのポートフォリオに掲載している、架空のサービスを想定したオリジナルのデザイン作品です";
+const DESIGNS_SHOWN = 8; // per group; the rest open under a button (no JavaScript needed)
+function designCard(site, w, base) {
+  return `<li class="dz-card"><a href="${esc(w.url)}" target="_blank" rel="noopener">
+          <span class="dz-frame">${img(site, w.shot, base, { alt: `${w.name}のデザイン` })}</span>
+          <span class="dz-name">${esc(w.name)}</span>
+          <span class="dz-line">${esc(w.line)}</span>
+          <span class="dz-go">ランサーズで見る${icon("ext", "ic ic-xs")}</span><span class="sr-only">（新しいタブで開きます）</span>
+        </a></li>`;
+}
 
 export function renderWorks(site) {
   const { profile, works } = site;
@@ -853,7 +864,7 @@ export function renderWorks(site) {
   const cases = profile.cases ?? [];
   const show = works.showcase ?? [];
   const nSites = works.sites.length + show.length;
-  const description = `${profile.name}の実績。${nSites ? `制作に携わった公開中のサイト${nSites}件、` : ""}ランサーズで評価をいただいた案件${works.lancers.length}件、${works.products.length ? `自社プロダクト${works.products.length}件、` : ""}お客さまの名前を伏せたチーム開発${cases.length}件を紹介します。`;
+  const description = `${profile.name}の実績。${nSites ? `制作に携わった公開中のサイト${nSites}件、` : ""}ランサーズで評価をいただいた案件${works.lancers.length}件、${works.products.length ? `自社プロダクト${works.products.length}件、` : ""}${works.designs.length ? `デザイン作品${works.designs.length}件、` : ""}お客さまの名前を伏せたチーム開発${cases.length}件を紹介します。`;
   const counts = { all: works.all.length };
   for (const w of works.all) counts[w.cat] = (counts[w.cat] ?? 0) + 1;
   // Editorial rhythm: a large card, then two, then three; repeat.
@@ -864,7 +875,7 @@ export function renderWorks(site) {
       <p class="kicker" lang="en">Works Gallery</p>
       <p class="kicker-ja">実績ギャラリー</p>
       <h1 class="display">作品の、<br><span class="d-ind">その<em>先</em>へ。</span></h1>
-      <p class="lead">${nSites ? "制作に携わった公開中のサイト、ランサーズで評価をいただいた案件、<br>そしてお客さまの名前を伏せたチーム開発の実績です。" : `ランサーズで評価をいただいた案件、${works.products.length ? "自社プロダクト、" : ""}<br>そしてお客さまの名前を伏せたチーム開発の実績です。`}</p>
+      <p class="lead">${nSites ? "制作に携わった公開中のサイト、ランサーズで評価をいただいた案件、<br>そしてお客さまの名前を伏せたチーム開発の実績です。" : `ランサーズで評価をいただいた案件、${works.products.length ? "自社プロダクト、" : ""}${works.designs.length ? "デザイン作品、" : ""}<br>そしてお客さまの名前を伏せたチーム開発の実績です。`}</p>
       <p class="works-note">${icon("info", "ic")}<span>${WORKS_NOTE}${nSites ? WORKS_NOTE_SITES : ""}</span></p>
     </div>`,
   })}
@@ -930,6 +941,34 @@ ${
         )
         .join("\n      ")}
     </ul>
+  </div>
+</section>`
+    : ""
+}
+${
+  works.designs.length
+    ? `<section class="ch ch-pearl show-sec dz-sec" id="designs" aria-labelledby="dz-title">
+  <div class="wrap">
+    ${heading("Design Works", "デザイン作品", { id: "dz-title", cls: "sh-center", lead: `${DESIGNS_NOTE}（${works.designs.length}件）。<br>画像を押すと、ランサーズの作品ページが新しいタブで開きます。` })}
+    ${works.designGroups
+      .map(({ ja, en, items: list }) => {
+        const [shown, rest] = [list.slice(0, DESIGNS_SHOWN), list.slice(DESIGNS_SHOWN)];
+        return `<h3 class="show-h"><span lang="en">${esc(en)}</span>${esc(ja)}<small>${list.length}件</small></h3>
+    <ul class="dz-grid">
+        ${shown.map((w) => designCard(site, w, base)).join("\n        ")}
+    </ul>${
+      rest.length
+        ? `
+    <details class="dz-more">
+      <summary><span class="dz-open">残りの${rest.length}件を見る</span><span class="dz-close">閉じる</span></summary>
+      <ul class="dz-grid">
+        ${rest.map((w) => designCard(site, w, base)).join("\n        ")}
+      </ul>
+    </details>`
+        : ""
+    }`;
+      })
+      .join("\n    ")}
   </div>
 </section>`
     : ""
@@ -2008,6 +2047,7 @@ export function renderLlmsTxt(site) {
     ...works.all.map((w) => `- [${workName(w)}](${new URL(`works/${w.id}/`, profile.site_url).href}): ${w.kindOf === "site" ? `${w.url} ${w.role}` : `${w.title}（ランサーズ・評価${w.reviews.length}件）`}`),
     ...(works.showcase ?? []).map((x) => `- ${x.name}: ${x.url}（制作に携わった公開中の${x.kind}）`),
     ...works.products.map((x) => `- [${x.name}](${x.url}): ${x.product}（自社プロダクト）`),
+    ...(works.designs.length ? [`- [デザイン作品（${works.designs.length}件）](${new URL("works/#designs", profile.site_url).href}): ${DESIGNS_NOTE}（${works.designGroups.map((g) => `${g.ja}${g.items.length}件`).join("、")}）`] : []),
     "",
     "## ほか",
     `- [料金（${site.packages.length}パッケージ）](${new URL("prices/", profile.site_url).href})`,

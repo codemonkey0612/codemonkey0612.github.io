@@ -93,6 +93,20 @@ export function buildKnowledge(site, { faq = [], root = process.cwd() } = {}) {
     ...(profile.cases ?? []).map((c) => `お客さまの名前を伏せた案件：${c.title}（${c.period}）。`),
     (works.showcase ?? []).length && `ほかに、制作に携わった公開中のサイトが${works.showcase.length}件あります（${works.showcaseGroups.map((g) => `${g.ja}${g.items.length}件`).join("、")}）。`,
   ].filter(Boolean));
+  const dz = works.designGroups ?? [];
+  if (dz.length)
+    add("designs", "デザイン作品（ランサーズのポートフォリオ）", "works/#designs", [
+      `ランサーズのポートフォリオに、架空のサービスを想定したオリジナルのデザイン作品を${works.designs.length}件掲載しています（${dz.map((g) => `${g.ja}${g.items.length}件`).join("、")}）。お客さまのご依頼で制作したものではありません。`,
+      // Names in chunks, each a short citable block.
+      ...dz.flatMap((g) => {
+        const out = [];
+        for (const w of g.items) {
+          if (!out.length || out.at(-1).length + w.name.length > 330) out.push(`${g.ja}の作品：${w.name}`);
+          else out[out.length - 1] += `、${w.name}`;
+        }
+        return out.map((x) => `${x}。`);
+      }),
+    ]);
   const groups = works.showcaseGroups ?? [];
   if (groups.length)
     add("live-sites", `制作に携わった公開中のサイト（${groups.map((g) => g.ja).join("、")}）`, "works/#live-sites", groups.flatMap((g) => g.items.map((x) => `${g.ja}：${x.name}（${x.url}）。`)));

@@ -64,7 +64,7 @@ lancers:
   external_record: 他社サービスでの実績12件（満足率100%）
   verified: [本人確認, 機密保持確認, 電話確認]
   packages: 20件
-  portfolio: 14件
+  portfolio: 99件            # read 2026-12-21 (all original designs for fictional services; site/designs.yml)
   business_experience: 10件（ログインしていない人に見える件数）
 
 # 匠が大切にしていること (from the Lancers self-introduction)

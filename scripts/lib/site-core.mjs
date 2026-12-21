@@ -19,6 +19,13 @@ const LANCERS_JOB = (id) => `https://www.lancers.jp/work/detail/${id}`;
 const isSet = (v) => typeof v === "string" && v.trim() !== "" && !/^\s*TODO\b/.test(v);
 // Works filter on /works/: a work's category follows its service's pillar.
 const PILLAR_KEY = { AI: "ai", "Web・EC": "web", システム開発: "system", "品質・セキュリティ": "system" };
+// Kinds of design work (site/designs.yml designs[].group): key, heading, English kicker.
+// The works page shows them in this order.
+const DESIGN_GROUPS = [
+  ["app", "AI・業務システムの画面", "Systems & Apps"],
+  ["web", "Webサイト・LP", "Websites"],
+  ["ec", "ECサイト", "Online Stores"],
+];
 // Kinds of live site (works.yml showcase[].group): key, heading, English kicker, short label
 // for the track record. The works page shows them in this order.
 const SHOWCASE_GROUPS = [
@@ -238,6 +245,25 @@ export function loadSite({ root, profile, today = new Date() }) {
     if (typeof w.product !== "string" || !w.product.trim()) throw new Error(`${where}: product must be a one-line description`);
     return { ...w, shot: asset(w.shot, `${where} shot`), host: new URL(w.url).host.replace(/^www\./, "") };
   });
+  // Design works: your Lancers portfolio (original designs for fictional services), linked to Lancers.
+  const designsFile = path.join(root, "site", "designs.yml");
+  const designGroupOf = new Map(DESIGN_GROUPS.map(([key, ja, en]) => [key, { key, ja, en }]));
+  const lancersProfile = profile.lancers?.profile_url ?? "https://www.lancers.jp/profile/navi_work";
+  const designs = (fs.existsSync(designsFile) ? readYaml(designsFile).designs ?? [] : []).map((w, i) => {
+    const where = `site/designs.yml ${i + 1}`;
+    if (!/^\d+$/.test(String(w.id ?? ""))) throw new Error(`${where}: id must be the Lancers portfolio id`);
+    if (!designGroupOf.has(w.group)) throw new Error(`${where}: group must be one of ${[...designGroupOf.keys()].join(", ")}`);
+    if (!w.title || !w.line) throw new Error(`${where}: title and line are required`);
+    return {
+      ...w,
+      id: String(w.id),
+      name: w.title.replace(/を(?:デザイン|設計)(?:・(?:構築|開発))?しました$/, ""),
+      shot: asset(`media/designs/${w.id}.webp`, `${where} picture`),
+      url: `${lancersProfile}/portfolio_popup/${w.id}`,
+    };
+  });
+  if (new Set(designs.map((w) => w.id)).size !== designs.length) throw new Error("site/designs.yml: an id is listed twice");
+  const designGroups = [...designGroupOf.values()].map((g) => ({ ...g, items: designs.filter((w) => w.group === g.key) })).filter((g) => g.items.length);
   const showcaseGroups = [...groupOf.values()].map((g) => ({ ...g, items: showcase.filter((x) => x.group === g.key) })).filter((g) => g.items.length);
   const works = [...sites, ...lancers];
   const seen = new Set();
@@ -363,7 +389,7 @@ export function loadSite({ root, profile, today = new Date() }) {
     services,
     packages: allPackages.filter((p) => p.onSite), // what the site shows
     lancersPackages: allPackages, // every package on Lancers (the counts in profile.yml)
-    works: { sites, lancers, all: works, showcase, showcaseGroups, products },
+    works: { sites, lancers, all: works, showcase, showcaseGroups, products, designs, designGroups },
     art,
     years,
     aboutHtml,

@@ -5,6 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { loadProfile, ROOT } from "../scripts/lib/common.mjs";
 import { careerYears, esc, imageSize, listArticles, loadSite, renderGithubReadme, renderSite } from "../scripts/lib/site-core.mjs";
+import { buildKnowledge } from "../scripts/lib/kb.mjs";
 
 const today = new Date("2026-11-08T00:00:00+09:00");
 
@@ -426,6 +427,28 @@ test("live sites: each listed site has its screen and opens in a new tab; the co
   const n = site.works.sites.length + show.length;
   assert.match(files["index.html"], new RegExp(`公開中のサイト${n}件`), "home says how many");
   assert.match(works, new RegExp(`data-to="${n}"`), "the track record counts them");
+});
+
+test("design works: every Lancers portfolio item, said to be an original for a fictional service, linked to Lancers", () => {
+  const site = loadSite({ root: ROOT, profile: loadProfile(), today });
+  const files = renderSite(site);
+  const works = files["works/index.html"];
+  const { designs, designGroups } = site.works;
+  assert.equal(designs.length, Number(/^(\d+)/.exec(loadProfile().lancers.portfolio)[1]), "site/designs.yml vs profile.yml lancers.portfolio");
+  assert.match(works, /id="designs"[\s\S]*架空のサービスを想定したオリジナルのデザイン作品です（\d+件）/, "the section says what they are");
+  for (const w of designs) {
+    assert.ok(works.includes(`<li class="dz-card"><a href="https://www.lancers.jp/profile/navi_work/portfolio_popup/${w.id}" target="_blank" rel="noopener">`), `${w.id} links to its Lancers page`);
+    assert.ok(works.includes(`src="../${w.shot}"`), `${w.id} shows its picture`);
+    assert.ok(!/しました$/.test(w.name) && w.title.startsWith(w.name), `${w.id}: card name "${w.name}"`);
+  }
+  assert.equal(designGroups.reduce((t, g) => t + g.items.length, 0), designs.length, "every design is in a group");
+  for (const g of designGroups) assert.ok(works.includes(`${esc(g.ja)}<small>${g.items.length}件</small></h3>`), `${g.ja} has its heading and count`);
+  assert.equal((works.match(/<details class="dz-more">/g) ?? []).length, designGroups.filter((g) => g.items.length > 8).length, "long groups fold the rest");
+  // The assistant and llms.txt say the same, and never call them client work.
+  assert.match(files["llms.txt"], /デザイン作品（\d+件）.*架空のサービス/);
+  const kb = buildKnowledge(site, { root: ROOT }).find((d) => d.id === "designs");
+  assert.ok(kb && kb.blocks[0].includes("お客さまのご依頼で制作したものではありません"), "the assistant knows they are not client work");
+  for (const w of designs) assert.ok(kb.blocks.some((b) => b.includes(w.name)), `the assistant knows ${w.name}`);
 });
 
 test("your own products: a card on the works page and a link on the home page", () => {

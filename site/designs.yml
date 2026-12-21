@@ -5,18 +5,19 @@
 #   id:    the Lancers portfolio id (the card links to …/profile/navi_work/portfolio_popup/<id>)
 #   group: app (AI・業務システムの画面) | web (Webサイト・LP) | ec (ECサイト)
 #   title: the Lancers title; line: its one-line summary.
+#   featured: shown on the home page's laptop, then tablet (in this order).
 # Pictures: site/assets/media/designs/<id>.webp, 640×500, from the 1000×782 Lancers images.
 
 designs:
   - { id: "775305", group: web, title: "こころのセルフチェック「みずね」の診断導入ページをデザインしました", line: "水面の花と縦書きのコピーで、はじめての人も気軽にセルフチェックを始められるページです" }
   - { id: "775306", group: app, title: "建築パーソナリティ診断「ATELIER INDEX」の設問画面をデザインしました", line: "2枚の建築写真から選ぶ設問UIと進捗バーで、最後まで楽しく答えられる診断画面にしました" }
   - { id: "775307", group: web, title: "工芸ライブ配信「ORIN」の番組表・視聴ページをデザインしました", line: "陶芸の配信画面と配信予定のカードで、見たい講座をすぐ探して視聴できるページにしました" }
-  - { id: "775308", group: app, title: "社内ナレッジAI「TORI AI」のアプリ画面をデザインしました", line: "大きな質問欄と最近のドキュメント一覧で、毎日の業務ですぐに使えるAI検索アプリにしました" }
+  - { id: "775308", group: app, featured: true, title: "社内ナレッジAI「TORI AI」のアプリ画面をデザインしました", line: "大きな質問欄と最近のドキュメント一覧で、毎日の業務ですぐに使えるAI検索アプリにしました" }
   - { id: "775309", group: ec, title: "アウトドアブランド「NOKKA」のECサイトをデザインしました", line: "霧の稜線に立つ登山者の写真と商品カードで、ブランドの世界観と買い物をつなげました" }
   - { id: "775310", group: ec, title: "果物の定期便「季節の箱」のECサイトをデザインしました", line: "みずみずしい桃と木箱の写真で、旬の果物が届く特別感を伝えるECサイトにしました" }
   - { id: "775311", group: web, title: "建築設計事務所「波葉建築設計室」のWebサイトをデザインしました", line: "紅葉に包まれた住宅の写真と余白を生かしたレイアウトで、建築の静けさを伝えるサイトにしました" }
   - { id: "775312", group: web, title: "探究型オルタナティブスクール「はれのこ」のWebサイトをデザインしました", line: "野原で凧を作る子どもたちの写真で、「好き」から学ぶ探究型の学びを伝えるサイトにしました" }
-  - { id: "775313", group: app, title: "セキュリティ監視サービス「FARO」のダッシュボードをデザインしました", line: "日本地図のレーダーとイベント一覧で、脅威の状況がリアルタイムに分かる画面にしました" }
+  - { id: "775313", group: app, featured: true, title: "セキュリティ監視サービス「FARO」のダッシュボードをデザインしました", line: "日本地図のレーダーとイベント一覧で、脅威の状況がリアルタイムに分かる画面にしました" }
   - { id: "775315", group: web, title: "歯科医院「lino dental」のWeb予約付きサイトをデザインしました", line: "空き状況が分かる予約カレンダーをファーストビューに置き、その場で予約できる歯科サイトです" }
   - { id: "775316", group: web, title: "外観検査ロボット「FLUX ROBOTICS」のWebサイトをデザインしました", line: "レンズをつかむロボットハンドと検査拡大図で、ミクロン単位の品質を伝えるサイトにしました" }
   - { id: "775317", group: web, title: "ジャズ音楽教室「TONO」の体験レッスン集客ページをデザインしました", line: "レコード盤のビジュアルとLINE予約ボタンで、ジャズ初心者の体験申し込みを増やすページです" }

@@ -1,28 +1,18 @@
 # Works on /works/ and the home page:
 #   lancers:  your Lancers portfolio items. Each is backed by client reviews
 #             (`reviews` = ids in profile.yml testimonials), so visitors can check them.
-#   products: your own products, on the home page (live, opened in a new tab). Not on /works/
-#             since 2026-12-21, at your request.
+#   products: your own products (the code supports them). 社内FAQ AI (faq.shanaiai.com) was listed
+#             until 2026-12-21, when you had it removed from the works page and then the home page.
 #   sites / showcase: live client websites. Removed on 2026-12-21 at your request
 #             ("remove my live website portfolios … except faq.shanaiai.com"); the code
 #             still supports them, but leave them out unless you ask again. One of them
 #             was taken down on 2026-12-15 at its owner's request: never list it again.
 # `service` links a work to a service page; `featured` ones appear on the home page;
 # images live in site/assets/: media/portfolio/ your own Lancers portfolio images
-# (from ~/dev/note/portfolio), media/products/ your products' screens.
+# (from ~/dev/note/portfolio).
 # short/en/color: the case-study page title, English accent line and accent colour (2026-11-10 redesign).
 # Generated from ~/dev/note/lancers-portfolio/items.mjs on 2026-11-08 (esim-line added 2026-12-12);
 # keep the two in sync.
-
-products:
-  - name: 社内FAQ AI
-    url: https://faq.shanaiai.com/
-    shot: media/products/faq-shanaiai-com.webp
-    product: "就業規則・社内規程に、根拠付きで答えるAI"
-# 社内FAQ AI (github.com/codemonkey0612/shanai-faq-ai) runs on Vercel at faq.shanaiai.com: landing page
-# at /, the inquiry form mailing contact@shanaiai.com, and a demo at /chat on a fictional sample
-# company's documents. Its picture is the landing page's first screen (1440×900, saved at 960×600),
-# taken once the hero's demo card shows its answer and citation (2026-11-22).
 
 lancers:
   - id: esim-line

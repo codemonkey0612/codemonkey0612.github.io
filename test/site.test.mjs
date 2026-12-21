@@ -230,7 +230,7 @@ test("media.yml typos fail the build", () => {
 test("images carry their real size, so nothing jumps while they load", () => {
   const site = loadSite({ root: ROOT, profile: loadProfile(), today });
   const files = renderSite(site);
-  assert.deepEqual(imageSize(path.join(ROOT, "site", "assets", "media", "products", "faq-shanaiai-com.webp")), [960, 600]);
+  assert.deepEqual(imageSize(path.join(ROOT, "site", "assets", "media", "designs", "775308.webp")), [640, 500]);
   assert.deepEqual(imageSize(path.join(ROOT, "site", "assets", "brand", "apple-touch-icon.png")), [180, 180]);
   for (const page of Object.keys(files).filter((f) => f.endsWith(".html"))) {
     for (const [tag] of files[page].matchAll(/<img\b[^>]*>/g)) assert.match(tag, /width="\d+" height="\d+"/, `${page}: ${tag}`);
@@ -307,13 +307,22 @@ test("the home page uses the pilot plates when they exist, and its links survive
   // Selected Work: real screens in a laptop and a tablet: live sites (their case pages), then your
   // own product (in a new tab), then a featured Lancers work's cover (its case page).
   assert.doesNotMatch(home, /sec-home-sel\.webp/, "the baked picture (with a portfolio cover) is not used");
-  const dev = (cls) => new RegExp(`class="${cls}(?: dev-art)?" href="(\\.\\/works\\/[^"]+\\/"|https:\\/\\/[^"]+" target="_blank" rel="noopener") aria-label="[^"]+"><span class="dev-screen"><img[^>]+alt="[^"]+"`);
+  const dev = (cls) => new RegExp(`class="${cls}(?: dev-art)?" href="(\\.\\/works\\/[^"]*"|https:\\/\\/[^"]+" target="_blank" rel="noopener") aria-label="[^"]+"><span class="dev-screen"><img[^>]+alt="[^"]+"`);
   assert.match(home, dev("dev-laptop"));
   assert.match(home, dev("dev-tablet"));
   if (!site.works.sites.length && site.works.products.length) {
     const p = site.works.products[0];
     assert.ok(home.includes(`class="dev-laptop" href="${esc(p.url)}" target="_blank" rel="noopener"`), "with no live sites, the laptop opens your product");
     assert.ok(home.includes(`src="./${p.shot}"`), "and shows its real screen");
+  }
+  if (!site.works.sites.length && !site.works.products.length) {
+    // Then your featured portfolio items, linked to the works page's portfolio.
+    const [laptop, tablet] = site.works.designs.filter((w) => w.featured);
+    for (const [cls, w] of [["dev-laptop", laptop], ["dev-tablet", tablet]]) {
+      assert.ok(w, `a featured portfolio item for the ${cls}`);
+      assert.ok(home.includes(`class="${cls}" href="./works/#designs"`) && home.includes(`src="./${w.shot}"`), `the ${cls} shows ${w.name}`);
+    }
+    assert.match(home, /ランサーズで評価をいただいた案件\d+件と、<br>ポートフォリオ\d+件。/);
   }
   // Upscaled copies go to large and high-density screens only, through srcset (phones keep the 1× files).
   for (const name of ["sec-home-hero", "sec-home-exp", "sec-home-reel", "sec-home-cta"]) {
@@ -446,7 +455,8 @@ test("your Lancers portfolio: every item, linked to Lancers, with no heading or 
   }
   assert.equal(designGroups.reduce((t, g) => t + g.items.length, 0), designs.length, "every item is in a group");
   for (const g of designGroups) assert.ok(works.includes(`${esc(g.ja)}<small>${g.items.length}件</small></h2>`), `${g.ja} has its heading and count`);
-  assert.equal((works.match(/<details class="dz-more">/g) ?? []).length, designGroups.filter((g) => g.items.length > 8).length, "long groups fold the rest");
+  assert.doesNotMatch(works, /dz-more|残りの\d+件を見る/, "every item shown, no button (you, 2026-12-21)");
+  assert.equal((works.match(/<li class="dz-card">/g) ?? []).length, designs.length, "all of them on the page");
   // The assistant and llms.txt list them as your portfolio, never as client work.
   assert.match(files["llms.txt"], /ポートフォリオ（\d+件）.*匠が制作した作品/);
   const kb = buildKnowledge(site, { root: ROOT }).find((d) => d.id === "designs");
@@ -455,11 +465,11 @@ test("your Lancers portfolio: every item, linked to Lancers, with no heading or 
   for (const w of designs) assert.ok(kb.blocks.some((b) => b.includes(w.name)), `the assistant knows ${w.name}`);
 });
 
-test("your own products: on the home page, not on the works page", () => {
+test("your own products: none listed since 2026-12-21, and faq.shanaiai.com is nowhere", () => {
   const site = loadSite({ root: ROOT, profile: loadProfile(), today });
   const files = renderSite(site);
   const works = files["works/index.html"];
-  assert.ok(site.works.products.some((x) => x.url === "https://faq.shanaiai.com/"), "社内FAQ AI is listed");
+  for (const [f, html] of Object.entries(files)) assert.ok(!String(html).includes("faq.shanaiai.com") && !String(html).includes("社内FAQ AI"), `${f} mentions 社内FAQ AI`);
   for (const x of site.works.products) {
     assert.ok(!works.includes(x.shot) && !/id="products"|prod-card/.test(works), `${x.name} has no section on the works page (you, 2026-12-21)`);
     assert.ok(files["index.html"].includes(`class="sel-product-link" href="${esc(x.url)}" target="_blank" rel="noopener"`), `${x.name} is linked from the home page`);

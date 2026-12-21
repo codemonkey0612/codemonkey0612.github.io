@@ -732,14 +732,22 @@ export function renderIndex(site) {
   const half = Math.ceil(services.length / 2);
   const svcItem = (s) => `<li><a href="${base}services/${esc(s.id)}/">${icon(SVC_ICON[s.id] ?? "chip", "ic svc-ic")}<span class="svc-name">${esc(s.short)}</span><span class="svc-desc">${s.card.map(esc).join("<br>")}</span></a></li>`;
   // The laptop and the tablet hold, in this order: live sites' real screens (their case pages),
-  // your own product's real screen (opens the product itself, in a new tab), then the first
-  // featured Lancers work's scene, as on its gallery card (its case page; never the portfolio cover).
+  // your own product's real screen (opens the product itself, in a new tab), featured items of
+  // your Lancers portfolio (the works page's portfolio), then the first featured Lancers work's
+  // scene, as on its gallery card (its case page; never the portfolio cover).
   const caseDev = (w, src, alt, cls = "") => ({ href: `${base}works/${esc(w.id)}/`, attrs: "", label: `${esc(workName(w))}の実績を見る`, src, alt, cls, name: workName(w), line: workLine(w), ic: "arrow" });
   // (Featured works with an AI-drawn plate first: richer than the 3D stills at this size.)
   const pick = [(w) => w.featured && site.art.stage(w.scene ?? `work-${w.id}`).plate, (w) => w.featured && workImage(site, w), (w) => workImage(site, w)].reduce((found, ok) => found ?? works.lancers.find(ok), undefined);
   const [lead, second] = [
     ...works.sites.map((w) => caseDev(w, w.top, `${workName(w)}のトップページ`)),
     ...works.products.map((p) => ({ href: esc(p.url), attrs: ' target="_blank" rel="noopener"', label: `${esc(p.name)}を開く（新しいタブ）`, src: p.shot, alt: `${p.name}のトップページ`, cls: "", name: p.name, line: `自社プロダクト・${p.product}`, ic: "ext" })),
+    // (Captioned with the name in 「」 and what it is: 「TORI AI」 / 社内ナレッジAIのアプリ画面.)
+    ...works.designs
+      .filter((w) => w.featured)
+      .map((w) => {
+        const [, kind, brand, what] = /^(.*?)「(.+?)」(?:の)?(.*)$/.exec(w.name) ?? [, "", w.name, ""];
+        return { href: `${base}works/#designs`, attrs: "", label: `${esc(w.name)}をポートフォリオで見る`, src: w.shot, alt: `${w.name}の画面イメージ`, cls: "", name: brand, line: kind ? `${kind}${what ? `の${what}` : ""}` : "ポートフォリオ", ic: "arrow" };
+      }),
     pick && caseDev(pick, workImage(site, pick), `${workName(pick)}のイメージ`, " dev-art"),
   ].filter(Boolean);
   // The first screen's proof, from the Lancers record: rank, reviews (when all are 満足), years.
@@ -784,7 +792,10 @@ ${seam(site, base, "seam-hero", ["deco-ribbon", "deco-ribbon-a"])}
       <p class="sel-lead">${
         works.sites.length
           ? `${works.sites.map((w) => `<a href="${base}works/${esc(w.id)}/">${esc(workName(w))}</a>${w.made ? `の${esc(w.made)}` : ""}`).join("、")}など、<br>${(works.showcase ?? []).length ? `制作に携わった公開中のサイト${works.sites.length + works.showcase.length}件` : "制作したページ"}と、評価をいただいた案件。`
-          : `ランサーズで評価をいただいた案件${works.lancers.length}件${works.products.length ? "と、<br>自社で開発・運営するプロダクト。" : "。"}`
+          : (() => {
+              const more = [works.designs.length && `ポートフォリオ${works.designs.length}件`, works.products.length && "自社で開発・運営するプロダクト"].filter(Boolean);
+              return `ランサーズで評価をいただいた案件${works.lancers.length}件${more.length ? `と、<br>${more.join("、")}` : ""}。`;
+            })()
       }</p>
       <p class="sel-cta"><a class="btn btn-ghost" href="${base}works/">実績を見る${icon("arrow")}</a>${works.products.map((w) => ext(w.url, `<span class="sel-product-tag">自社プロダクト</span><b>${esc(w.name)}</b><span class="sel-product-desc">${esc(w.product)}</span><span class="sel-product-host">${esc(w.host)}${icon("ext", "ic ic-xs")}</span>`, "sel-product-link")).join("")}</p>
     </div>
@@ -848,7 +859,6 @@ const WORKS_NOTE = "ランサーズの案件は、お客さまの画面を載せ
 const WORKS_NOTE_SITES = "公開中のサイトの画面は撮影時点のものです。";
 // Your Lancers portfolio (site/designs.yml), as it is called wherever it is listed.
 const DESIGNS_NOTE = "ランサーズのポートフォリオに掲載している、匠が制作した作品";
-const DESIGNS_SHOWN = 8; // per group; the rest open under a button (no JavaScript needed)
 function designCard(site, w, base) {
   return `<li class="dz-card"><a href="${esc(w.url)}" target="_blank" rel="noopener">
           <span class="dz-frame">${img(site, w.shot, base, { alt: `${w.name}の画面イメージ` })}</span>
@@ -930,21 +940,10 @@ ${
   <div class="wrap">
     ${works.designGroups
       .map(({ ja, en, items: list }) => {
-        const [shown, rest] = [list.slice(0, DESIGNS_SHOWN), list.slice(DESIGNS_SHOWN)];
         return `<h2 class="show-h"><span lang="en">${esc(en)}</span>${esc(ja)}<small>${list.length}件</small></h2>
     <ul class="dz-grid">
-        ${shown.map((w) => designCard(site, w, base)).join("\n        ")}
-    </ul>${
-      rest.length
-        ? `
-    <details class="dz-more">
-      <summary><span class="dz-open">残りの${rest.length}件を見る</span><span class="dz-close">閉じる</span></summary>
-      <ul class="dz-grid">
-        ${rest.map((w) => designCard(site, w, base)).join("\n        ")}
-      </ul>
-    </details>`
-        : ""
-    }`;
+        ${list.map((w) => designCard(site, w, base)).join("\n        ")}
+    </ul>`;
       })
       .join("\n    ")}
   </div>

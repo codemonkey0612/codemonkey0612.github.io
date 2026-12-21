@@ -437,15 +437,6 @@
     "focus": 0.7,
     "source": "work-futoko-wordpress.png"
   },
-  "work-go-to-market": {
-    "tone": "dark",
-    "w": 1536,
-    "h": 1024,
-    "mw": 1000,
-    "mh": 860,
-    "focus": 0.64,
-    "source": "work-go-to-market.png"
-  },
   "work-inkscape-svg": {
     "tone": "dark",
     "w": 1536,

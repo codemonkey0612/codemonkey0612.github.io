@@ -82,14 +82,14 @@ export default {
     },
   },
 
-  // 02 Works — floating glass frames holding real project images, inside a gold orbit.
+  // 02 Works — floating glass frames holding real project images (your product, Lancers covers), inside a gold orbit.
   works: {
     mood: "midnight",
     floor: -2.2,
     view: { target: [0, 0.6, 0], distance: 10, elevation: 6, size: 6.2 },
     build(ctx, K) {
       const frames = [
-        ["media/works/go-to-market-top.webp", 1.6, [0, 0.7, 0.4], 2.9, -0.08],
+        ["media/products/faq-shanaiai-com.webp", 1.6, [0, 0.7, 0.4], 2.9, -0.08],
         ["media/portfolio/stress-ai.webp", 1.278, [-3.0, 0.2, -1.2], 1.9, 0.42],
         ["media/portfolio/esim-line.webp", 1.278, [2.9, 0.1, -1.0], 2.1, -0.46],
         ["media/portfolio/insurance-lp.webp", 1.278, [-1.6, 2.2, -2.6], 1.4, 0.22],

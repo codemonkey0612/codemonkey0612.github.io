@@ -88,6 +88,7 @@ export function buildKnowledge(site, { faq = [], root = process.cwd() } = {}) {
   // Proof: an overview first (for "what have you done?"), then each work.
   add("works", "実績の一覧", "works/", [
     ...works.sites.map((w) => `公開中のサイト：${w.name}（${w.made ? `${w.made}を制作` : w.kind}）。`),
+    ...works.products.map((x) => `自社プロダクト：${x.name}（${x.product}、${x.url}）。`),
     ...works.lancers.map((w) => `ランサーズの案件：${w.headline ?? w.title}（${w.industry ?? "業種非公開"}）。`),
     ...(profile.cases ?? []).map((c) => `お客さまの名前を伏せた案件：${c.title}（${c.period}）。`),
     (works.showcase ?? []).length && `ほかに、制作に携わった公開中のサイトが${works.showcase.length}件あります（${works.showcaseGroups.map((g) => `${g.ja}${g.items.length}件`).join("、")}）。`,
@@ -132,7 +133,7 @@ export function buildKnowledge(site, { faq = [], root = process.cwd() } = {}) {
   add("nda", "機密保持について", "works/#nda", [
     f.nda && "NDA（秘密保持契約）を結べます。ご希望があれば、詳しいお話を伺う前に結びます。",
     (l.verified ?? []).length && `ランサーズで${l.verified.join("・")}を済ませています。`,
-    `このサイトでは、お客さまの名前・画面・社内の数値は載せていません（公開中のサイトとして紹介している${works.sites.length}件を除きます）。`,
+    `このサイトでは、お客さまの名前・画面・社内の数値は載せていません${works.sites.length ? `（公開中のサイトとして紹介している${works.sites.length}件を除きます）` : ""}。`,
   ].filter(Boolean));
   return docs;
 }

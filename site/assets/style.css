@@ -2914,6 +2914,10 @@ p.center > .more {
   object-fit: contain;
   border-radius: 12px;
 }
+/* a case study's scene (wider than the frame) fills the screen instead */
+.dev-art .dev-screen img {
+  object-fit: cover;
+}
 .dev-laptop:hover,
 .dev-tablet:hover {
   transform: translateY(-6px);
@@ -16760,6 +16764,28 @@ body:has(.ask-fab) .fo-base {
   }
   .show-h small {
     margin-left: 0;
+  }
+}
+/* your own products: the same browser-framed card, one wide card centred */
+.prod-sec .sh {
+  margin-bottom: clamp(26px, 3vw, 44px);
+}
+.show-grid.prod-grid {
+  grid-template-columns: minmax(0, 620px);
+  justify-content: center;
+}
+.prod-card .show-name {
+  margin-top: 10px;
+  font-size: clamp(17px, 1.4vw, 21px);
+}
+.prod-desc {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #3d4757;
+}
+@media (max-width: 760px) {
+  .show-grid.prod-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

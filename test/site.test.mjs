@@ -146,7 +146,7 @@ test("the site lists every Lancers review and package profile.yml counts", () =>
 test("every work page is backed by something a visitor can check", () => {
   const site = loadSite({ root: ROOT, profile: loadProfile(), today });
   const files = renderSite(site);
-  assert.ok(site.works.sites.length >= 1 && site.works.lancers.length >= 1);
+  assert.ok(site.works.lancers.length >= 1);
   for (const w of site.works.sites) {
     const html = files[`works/${w.id}/index.html`];
     assert.ok(html.includes(`href="${w.url}" target="_blank" rel="noopener"`), `${w.id} links to the live site`);
@@ -229,7 +229,7 @@ test("media.yml typos fail the build", () => {
 test("images carry their real size, so nothing jumps while they load", () => {
   const site = loadSite({ root: ROOT, profile: loadProfile(), today });
   const files = renderSite(site);
-  assert.deepEqual(imageSize(path.join(ROOT, "site", "assets", "media", "works", "go-to-market-page.webp")), [1200, 4333]);
+  assert.deepEqual(imageSize(path.join(ROOT, "site", "assets", "media", "products", "faq-shanaiai-com.webp")), [960, 600]);
   assert.deepEqual(imageSize(path.join(ROOT, "site", "assets", "brand", "apple-touch-icon.png")), [180, 180]);
   for (const page of Object.keys(files).filter((f) => f.endsWith(".html"))) {
     for (const [tag] of files[page].matchAll(/<img\b[^>]*>/g)) assert.match(tag, /width="\d+" height="\d+"/, `${page}: ${tag}`);
@@ -303,11 +303,17 @@ test("the home page uses the pilot plates when they exist, and its links survive
     assert.match(home, /class="stage stage-dark stage-home stage-pilot"/);
     assert.match(home, /<source media="\(max-width: 760px\)" srcset="\.\/assets\/plates\/sec-home-hero-m\.webp"/, "phones get the portrait hero");
   }
-  // Selected Work: the two live sites' real screens in a laptop and a tablet, linked to their pages.
+  // Selected Work: real screens in a laptop and a tablet: live sites (their case pages), then your
+  // own product (in a new tab), then a featured Lancers work's cover (its case page).
   assert.doesNotMatch(home, /sec-home-sel\.webp/, "the baked picture (with a portfolio cover) is not used");
-  assert.match(home, /class="dev-laptop" href="\.\/works\/[^"]+\/" aria-label="[^"]+"><span class="dev-screen"><img[^>]+alt="[^"]+"/);
-  // The tablet: the second live site's case page, or (with one live site) your own product, in a new tab.
-  assert.match(home, /class="dev-tablet" href="(\.\/works\/[^"]+\/"|https:\/\/[^"]+" target="_blank" rel="noopener") aria-label="[^"]+"><span class="dev-screen"><img[^>]+alt="[^"]+"/);
+  const dev = (cls) => new RegExp(`class="${cls}(?: dev-art)?" href="(\\.\\/works\\/[^"]+\\/"|https:\\/\\/[^"]+" target="_blank" rel="noopener") aria-label="[^"]+"><span class="dev-screen"><img[^>]+alt="[^"]+"`);
+  assert.match(home, dev("dev-laptop"));
+  assert.match(home, dev("dev-tablet"));
+  if (!site.works.sites.length && site.works.products.length) {
+    const p = site.works.products[0];
+    assert.ok(home.includes(`class="dev-laptop" href="${esc(p.url)}" target="_blank" rel="noopener"`), "with no live sites, the laptop opens your product");
+    assert.ok(home.includes(`src="./${p.shot}"`), "and shows its real screen");
+  }
   // Upscaled copies go to large and high-density screens only, through srcset (phones keep the 1× files).
   for (const name of ["sec-home-hero", "sec-home-exp", "sec-home-reel", "sec-home-cta"]) {
     const a = site.art.section(name);
@@ -401,10 +407,11 @@ test("live sites: each listed site has its screen and opens in a new tab; the co
   const show = site.works.showcase;
   if (!show.length) {
     // Emptied on 2026-11-12: no section, no count, nothing for the assistant.
-    assert.doesNotMatch(works, /id="live-sites"|class="show-card/);
+    assert.doesNotMatch(works, /id="live-sites"|class="show-card"/);
     assert.doesNotMatch(works, /<dt[^>]*>制作に携わった公開中のサイト/, "no live-sites figure in the track record");
     assert.doesNotMatch(files["index.html"], /公開中のサイト\d+件/);
     assert.match(works, /24時間以内の返信率/, "the track record keeps eight figures");
+    assert.doesNotMatch(files["index.html"] + works, /公開中のサイトとして紹介している/, "no exception to the 'no client screens' promise");
     return;
   }
   for (const x of show) {
@@ -419,11 +426,21 @@ test("live sites: each listed site has its screen and opens in a new tab; the co
   const n = site.works.sites.length + show.length;
   assert.match(files["index.html"], new RegExp(`公開中のサイト${n}件`), "home says how many");
   assert.match(works, new RegExp(`data-to="${n}"`), "the track record counts them");
-  // Your own products (a `product:` line) are also linked from the home page, beside Selected Work's button.
+});
+
+test("your own products: a card on the works page and a link on the home page", () => {
+  const site = loadSite({ root: ROOT, profile: loadProfile(), today });
+  const files = renderSite(site);
+  const works = files["works/index.html"];
+  assert.ok(site.works.products.some((x) => x.url === "https://faq.shanaiai.com/"), "社内FAQ AI is listed");
   for (const x of site.works.products) {
+    assert.ok(works.includes(`<li class="show-card prod-card" data-reveal><a href="${esc(x.url)}" target="_blank" rel="noopener">`), `${x.name} has its card on the works page`);
+    assert.ok(works.includes(`src="../${x.shot}"`), `${x.name} shows its screen`);
     assert.ok(files["index.html"].includes(`class="sel-product-link" href="${esc(x.url)}" target="_blank" rel="noopener"`), `${x.name} is linked from the home page`);
     assert.ok(files["index.html"].includes(esc(x.product)), `${x.name}'s one-line description is shown`);
+    assert.ok(files["llms.txt"].includes(`[${x.name}](${x.url})`), `${x.name} is in llms.txt`);
   }
+  assert.equal(new Set(site.works.products.map((x) => x.url)).size, site.works.products.length, "no product listed twice");
 });
 
 test("consultations on Lancers only: the contact page says why, links to Lancers, and the form is switched off", async () => {

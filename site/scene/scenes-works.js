@@ -1,5 +1,5 @@
-// Hero sculptures of the sixteen case studies (/works/<id>/). Real images appear only inside
-// frames (live-site screenshots, Lancers covers); every drawn interface is placeholder lines.
+// Hero sculptures of the fifteen case studies (/works/<id>/). Real images appear only inside
+// frames (Lancers covers); every drawn interface is placeholder lines.
 import * as S from "./symbols.js";
 
 const { at, mesh } = S;
@@ -94,33 +94,6 @@ function server(K, n = 4, w = 0.7) {
 }
 
 export default {
-  // 01 Go-to-Market Strategy — the real site inside a giant gold-edged glass arch, amber and forest.
-  "work-go-to-market": {
-    mood: "midnight",
-    glows: [[0.68, 0.5, 0.42, "#d99a4e", 0.45], [0.78, 0.86, 0.3, "#3f6b4a", 0.4], [0.18, 0.18, 0.3, "#1d3b66", 0.35]],
-    floor: -1.66,
-    view: { target: [0, 0.2, 0], distance: 10, elevation: 5, size: 5.8 },
-    build(ctx, K) {
-      const a = S.arch({ mat: lux(K, "#fff0d8", 0.05, { thickness: 0.6 }), depth: 0.3 });
-      a.scale.setScalar(3.3);
-      ctx.root.add(a);
-      light(ctx, K, 2.2, "#ffbf70", 0.5, 0, 0, -1.2);
-      const site = framed(ctx, K, "media/works/go-to-market-top.webp", 1.6, 2.3);
-      site.position.set(0, -0.3, 0.15);
-      ctx.root.add(site);
-      K.float(ctx, site, { amp: 0.04, period: 8 });
-      [[-2.1, 1.2, 0.6, 0.6], [-2.2, -0.7, 1.0, -0.4], [2.1, 1.5, 0.2, 2.2], [2.3, -0.5, 0.9, 1.0], [1.4, 2.1, -0.6, 0.3]].forEach(([x, y, z, rz], i) => {
-        const l = new K.THREE.Group();
-        l.add(mesh(K.extrude(S.shapes.LEAF, { size: 0.55, depth: 0.05, bevel: 0.02 }), lux(K, i % 2 ? "#f3c070" : "#e09a48", 0.35, { thickness: 0.2 })));
-        l.position.set(x, y, z);
-        l.rotation.set(0.4, 0.3 * i, rz);
-        ctx.root.add(l);
-        K.float(ctx, l, { amp: 0.06, period: 7 + i, phase: i, spin: 0.2 });
-      });
-      rib(ctx, K, [[-6, -1.4, 1.2], [-3, -1.1, 1.4], [-1.8, -0.4, 0.6], [-1.85, 0.6, 0.25], [-1.2, 1.55, 0.25], [0, 1.95, 0.25], [1.2, 1.55, 0.25], [2.6, 0.8, 0.8], [6, 0.2, -1]], { width: 0.12, twist: Math.PI });
-    },
-  },
-
   // 03 業種別AIアドバイス — a mint glass radar sculpture (regular grid only) beside the framed cover.
   "work-stress-ai": {
     mood: "midnight",

@@ -57,7 +57,7 @@ lancers:
   as_of: 2026-12-12          # the numbers below were read on this date
   rank: 認定ランサー
   jobs: 29件
-  reviews: 28件（満足28件・残念0件）
+  reviews: 29件（満足29件・残念0件）   # read 2026-12-21 on the Lancers profile
   completion_rate: 100%
   repeat_clients: 5人
   reply_rate_24h: 100%
@@ -190,6 +190,11 @@ cases:
 # Shown in full on /reviews/; `quote` is the excerpt used on the home and service
 # pages; `featured` ones appear on the home page. Add new reviews at the top.
 testimonials:
+  # 29th review, for package 1319677; copied from the Lancers profile on 2026-12-21.
+  - id: lancers-package-1319677-20261214
+    date: 2026-12-14
+    job: "Web・システムのセキュリティ診断と対策を行います"
+    comment: "AIを活用して内製した業務支援システムの技術評価をお願いしました。既存の開発資産の再利用性、技術的な課題、改修の優先順位、費用について、具体的かつ丁寧にご説明いただきました。追加質問にも迅速かつ誠実にご対応いただき、今後の開発方針や内製と外部委託の役割分担が明確になりました。今後も技術面でご相談させていただきたいと思います。ありがとうございました。"
   - id: lancers-job-5628897
     date: 2026-12-10
     job: "【システム開発】Shopify×eSIM API×LINE連携｜eSIMの自動発行・LINE送信"

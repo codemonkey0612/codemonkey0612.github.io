@@ -155,3 +155,7 @@ llm-cost-guard-multitenant:
   url: https://bsky.app/profile/naviwork.bsky.social/post/3n52zsm2y3p2n
   uri: at://did:plc:kubwclkx7cmwzz4zy6uyrmuq/app.bsky.feed.post/3n52zsm2y3p2n
   at: 2026-12-20T03:00:20.441Z
+anthropic-wag-ai-agent-authorization:
+  url: https://bsky.app/profile/naviwork.bsky.social/post/3n55kblgadh2l
+  uri: at://did:plc:kubwclkx7cmwzz4zy6uyrmuq/app.bsky.feed.post/3n55kblgadh2l
+  at: 2026-12-21T03:00:22.238Z

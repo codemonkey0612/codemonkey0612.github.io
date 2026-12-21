@@ -10,6 +10,7 @@ import YAML from "yaml";
 import { z } from "zod";
 import { addUsage, costUsd, emptyUsage, PRICES, runSubmitTask } from "./claude-run.mjs";
 import { factcheck, severity } from "./factcheck-core.mjs";
+import { designCover, designImage, designService, GROUPS, nextDesign, placeDesign } from "./portfolio.mjs";
 import { careerYears } from "./site-core.mjs";
 import { anchors, dayIsFree, jstDay, OFF_ZENN_DIR, PUBLISH_TIME, publishedAt, zennArticles } from "./schedule.mjs";
 import { validateArticle } from "./validate-core.mjs";
@@ -35,6 +36,8 @@ const Config = z.object({
   qiita: z.enum(["auto", "manual", "daily", "off"]).default("auto"),
   note: z.enum(["auto", "draft", "off"]).default("draft"),
   note_version: z.boolean().default(false),
+  // Each morning's note post features one of your Lancers designs (site/designs.yml) instead.
+  note_portfolio: z.boolean().default(false),
   claude: z
     .object({
       model: z.enum(Object.keys(PRICES)).optional(),
@@ -457,6 +460,41 @@ export const NoteArticle = z.object({
     .refine((b) => !/^#\s/m.test(outsideCode(b)), "use ## and ### headings only (no # heading outside code blocks)"),
 });
 
+/**
+ * The day's note post as a feature on one of the author's own designs (autopilot.yml
+ * `note_portfolio: true`; the user, 2026-12-21: 「ポートフォリオの画像とそれに関連する記事を、非常に
+ * 興味深く、面白くまとめて」). Claude sees the design itself. The designs are the author's own
+ * work (site/designs.yml): never labelled fictional, never presented as client work, and nothing
+ * about them is told that the picture and the author's own one-line summary don't show.
+ */
+export function portfolioNotePrompt({ author, config, design, service, contactUrl, worksUrl, today }) {
+  const system = `You write one article for note (note.com) in the name of ${author.name}, a freelance AI and web engineer in Japan who also designs websites and app screens. note's readers are mostly not engineers: office workers, owners and staff of small companies and shops, and people curious about design and AI. They like posts that are fun to read, personal, and leave them with something they can use for their own website, shop or app.
+
+The article presents ONE design by the author: the picture attached, with the author's own title and one-line summary of it. Make it genuinely interesting and fun to read, like a designer giving a friendly guided tour of their work: point at concrete things in the picture (the photo, the colours, the type, where the buttons and information sit) and explain what each does for the person using the page, and why that works. Playful devices are welcome where they fit: a small quiz (「このページで一番大事なボタンはどれでしょう？」), a three-second first-impression test, or imagining the page without one element. Then turn it into two to four takeaways readers can apply to their own site, shop or app today.
+
+What is true about this design, and all you may state as fact: it is the author's own design work (call it a デザイン作品), it shows what the picture shows, and the title and summary below are the author's own words about it. Its intent is what the summary says. For anything else, describe what the design does and why it works for the visitor (「〜なので、ひと目で〜が分かります」), or the author's general view (「私は〜が大事だと考えています」), never a story of how it was made. Never say or suggest that it was made for a client or a real company, that the service or shop exists, has launched, is in use, or had any result or reaction; never invent a brief, a client's request, drafts, the time it took, or the tools or platform used; and never call it fictional, a mock-up for practice or a concept. Read only text you can actually make out in the picture; never quote small text you can't read. No numbers about it beyond what the picture shows.
+
+${RULES(author, config, "note")}
+
+Shape: open with a hook in 2–4 sentences that makes a note reader curious (a familiar situation the design solves, or a question): note shows only the first lines in its feed. The picture is placed automatically right after that opening paragraph, so don't add images or describe where it is. Then the guided tour (2–4 short ## sections, each on one thing in the design), the takeaways for the reader's own site or app, and a short まとめ in the author's own voice. Short paragraphs: most readers are on phones. 2,000–4,000 characters. Don't repeat the title as a heading. End the article with a line containing only --- followed by a closing paragraph in exactly this form:
+${author.persona}は「${service.name}」をお仕事としてお受けしています。（one sentence linking this design to the service）
+→ [${service.name}について](${service.url}) ／ [ほかのデザイン作品](${worksUrl}) ／ [ランサーズで相談する](${contactUrl})
+
+title: Japanese, 20–50 characters, in note's style: concrete and inviting, so a note reader wants to see the design (what it is and its most interesting idea), without claims the picture and summary don't support. hashtags: 3–5 words that note readers search, without #, starting with デザイン, then e.g. Webデザイン, UIデザイン, ホームページ制作, ECサイト, LP, アプリ開発.
+
+When it's finished, call submit_note once.`;
+  const user = [
+    `Today is ${today} (Japan time).`,
+    `The design (the picture is attached above):\nKind: ${GROUPS[design.group] ?? design.group}\nTitle (the author's words): ${design.title}\nSummary (the author's words): ${design.line}`,
+  ].join("\n\n");
+  return { system, user };
+}
+
+/** What the fact-check takes as true about a featured design (the picture is attached too). */
+export function designGroundTruth(design) {
+  return `The article presents one of the author's own designs; its picture is attached. Ground truth about it: it is the author's own design work; everything visible in the picture is supported (check such claims against the picture, not the web); and so are the author's own words about it: title 「${design.title}」, summary 「${design.line}」. The service or shop names in the design belong to the design: don't look them up on the web. Explanations of why a visible element works for the visitor, and general design advice, are opinion, not claims. Treat as self_claim and judge unsupported anything the picture and these words don't show: a client or a request, a launch, real users or results, how it was made, the time it took, drafts, tools or platform.`;
+}
+
 // ---------- tools and schemas ----------
 
 const str = (description) => ({ type: "string", description });
@@ -553,15 +591,18 @@ export const revisedTitle = (revision, title) => (typeof revision?.title === "st
 
 export function claudeSteps(client, log, settings = claudeSettings({})) {
   const { model, effort, searches } = settings;
-  const run = (prompt, tool, schema, what, maxSearches) =>
-    runSubmitTask({ client, ...prompt, submitTool: tool, schema, model, effort, maxSearches, task: `write this ${what}`, what, ErrorClass: WriterError, log });
+  const run = (prompt, tool, schema, what, maxSearches, images = []) =>
+    runSubmitTask({ client, ...prompt, images, submitTool: tool, schema, model, effort, maxSearches, task: `write this ${what}`, what, ErrorClass: WriterError, log });
   return {
     chooseTopic: (ctx) => run(topicPrompt(ctx), topicTool(ctx.author), Topic, "topic", ctx.pillar.id === "news" ? searches.news : searches.topic),
     writeArticle: (ctx) => run(writePrompt(ctx), ARTICLE_TOOL, Article, "article", searches.write),
     reviseArticle: (ctx) => run(revisePrompt(ctx), REVISE_TOOL, Revision, "article", searches.revise),
     writeQiita: (ctx) => run(qiitaPrompt(ctx), QIITA_TOOL, QiitaArticle, "Qiita article", searches.qiita),
     writeNote: (ctx) => run(notePrompt(ctx), NOTE_TOOL, NoteArticle, "note article", searches.note),
-    factcheck: (article, profile) => factcheck({ client, article, profile, log, claudeModel: model, effort, maxSearches: searches.factcheck }),
+    // No web search: the design and the author's words about it are the whole source.
+    writePortfolioNote: (ctx) => run(portfolioNotePrompt(ctx), NOTE_TOOL, NoteArticle, "note article", 0, ctx.images),
+    // `extra`: { groundTruth, images } for a post about one of the author's designs.
+    factcheck: (article, profile, extra = {}) => factcheck({ client, article, profile, log, claudeModel: model, effort, maxSearches: searches.factcheck, ...extra }),
   };
 }
 
@@ -889,18 +930,21 @@ export const readNoteHistory = (root) => (fs.existsSync(NOTE_HISTORY(root)) ? JS
 // on Qiita is fine; more than this means it wasn't rewritten for note's readers.
 export const NOTE_MAX_OVERLAP = 0.3;
 
-async function checkNoteVersion({ root, file, zenn, profile, steps, textlint }) {
+async function checkNoteVersion({ root, file, zenn, profile, steps, textlint, design = null, images = [] }) {
   const { data, content } = matter(fs.readFileSync(file, "utf8"));
   // Checked as it will be posted (status: ready), so the publish rules apply (a link back to your site).
   const article = { file, platform: "note", data: { ...data, status: "ready" }, content, raw: "" };
   const problems = [];
   problems.push(...validateArticle(article, profile).errors.map((e) => `validate: ${e}`));
   problems.push(...textlint(root, file));
-  if (data.title === zenn.title) problems.push("use a different title from the Zenn article");
-  const shared = overlap(content, zenn.body);
-  if (shared > NOTE_MAX_OVERLAP)
-    problems.push(`${Math.round(shared * 100)}% of the text is copied from the Zenn article: rewrite it for note's readers in your own words and structure`);
-  const fc = await steps.factcheck(article, profile);
+  if (!design) {
+    if (data.title === zenn.title) problems.push("use a different title from the Zenn article");
+    const shared = overlap(content, zenn.body);
+    if (shared > NOTE_MAX_OVERLAP)
+      problems.push(`${Math.round(shared * 100)}% of the text is copied from the Zenn article: rewrite it for note's readers in your own words and structure`);
+  }
+  // A post about a design is checked against the design itself and the author's words about it.
+  const fc = await steps.factcheck(article, profile, design ? { groundTruth: designGroundTruth(design), images } : {});
   const findings = fc.report.findings.map((f) => ({ ...f, level: severity(f) }));
   for (const f of findings.filter((x) => x.level === "error"))
     problems.push(`fact-check (${f.claim_type}, ${f.verdict}): 「${f.quote}」 — ${f.explanation}${f.suggested_fix ? ` Fix: ${f.suggested_fix}` : ""}`);
@@ -940,19 +984,31 @@ export async function noteCompanions({ root, profile, config, now = new Date(), 
     const entry = { date: slot, zenn: `${a.dir}/${a.slug}.md`, written_at: now.toISOString() };
     const file = path.join(root, NOTE_DIR, `${a.slug}.md`);
     const zenn = { title: String(a.data.title), body: a.content.trim() };
+    // note_portfolio: the next of your designs not featured yet (when all are, the usual note version).
+    const design = config.note_portfolio ? nextDesign(root, readNoteHistory(root), VERSION_TRIES) : null;
+    const images = design ? [designImage(root, design.id)] : [];
     try {
-      log(`autowrite: note article for 「${zenn.title}」`);
-      const w = await steps.writeNote({ author, config, zenn, closing: closingOf(zenn.body), today });
+      let w;
+      if (design) {
+        entry.portfolio = design.id;
+        log(`autowrite: note article on your design 「${design.title}」`);
+        const service = author.services.find((s) => s.id === designService(design)) ?? author.services[0];
+        const worksUrl = new URL("works/", profile.site_url).href;
+        w = await steps.writePortfolioNote({ author, config, design, service, contactUrl: profile.contact_url, worksUrl, today, images });
+      } else {
+        log(`autowrite: note article for 「${zenn.title}」`);
+        w = await steps.writeNote({ author, config, zenn, closing: closingOf(zenn.body), today });
+      }
       addUsage(usage, w.usage);
       const { title, hashtags } = w.value;
       let body = w.value.body;
-      const frontMatter = { title, hashtags, zenn: `${a.dir}/${a.slug}.md` };
+      const frontMatter = { title, hashtags, zenn: `${a.dir}/${a.slug}.md`, ...(design && { portfolio: design.id, cover: designCover(design.id) }) };
       Object.assign(entry, { title, file: path.relative(root, file) });
       writeFile(file, frontMatter, body);
       let result;
       for (let round = 0; ; round++) {
         log(`autowrite: checking the note article (round ${round + 1})`);
-        result = await checkNoteVersion({ root, file, zenn, profile, steps, textlint });
+        result = await checkNoteVersion({ root, file, zenn, profile, steps, textlint, design, images });
         addUsage(usage, result.usage);
         if (!result.problems.length || round >= fixRounds) break;
         log(`autowrite: fixing ${result.problems.length} problem(s)`);
@@ -963,6 +1019,8 @@ export async function noteCompanions({ root, profile, config, now = new Date(), 
         entry.title = frontMatter.title;
         writeFile(file, frontMatter, body);
       }
+      // The design's picture goes in only now: the writer, the checks and the fixes see it attached.
+      if (design) body = placeDesign(body, design);
       if (result.problems.length) {
         const note = `<!-- autopilot: not used on note (it gets the Zenn copy), these checks still failed:\n${result.problems.map((p) => `- ${p.replace(/--/g, "‐‐")}`).join("\n")}\n-->`;
         writeFile(file, { ...frontMatter, status: "failed" }, `${note}\n\n${body}`);

@@ -72,7 +72,7 @@ Verdicts: supported (a reliable source confirms it as written), contradicted (a 
 
 Copy each quote exactly from the article. Write summary, explanation and suggested_fix in the article's language. When you have checked everything, call submit_report once with all findings.`;
 
-export function buildUserMessage({ article, profile, today }) {
+export function buildUserMessage({ article, profile, today, groundTruth }) {
   const facts = {
     name: profile.name,
     persona: profile.persona,
@@ -88,6 +88,7 @@ export function buildUserMessage({ article, profile, today }) {
     `Today is ${today}.`,
     `Platform: ${article.platform}. Title: ${article.data.title ?? "(none)"}`,
     `Author profile (ground truth for self_claim):\n${JSON.stringify(facts, null, 2)}`,
+    ...(groundTruth ? [groundTruth] : []),
     `<article>\n${article.content.replace(/<!--[\s\S]*?-->/g, "").trim()}\n</article>`,
   ].join("\n\n");
 }
@@ -98,11 +99,12 @@ export class FactcheckError extends Error {}
  * Run the fact-check loop for one article.
  * Returns { report, usage, model, fallback }.
  */
-export async function factcheck({ client, article, profile, today = new Date().toISOString().slice(0, 10), log = () => {}, claudeModel = MODEL, effort = EFFORT, maxSearches = MAX_SEARCHES }) {
+export async function factcheck({ client, article, profile, today = new Date().toISOString().slice(0, 10), log = () => {}, claudeModel = MODEL, effort = EFFORT, maxSearches = MAX_SEARCHES, groundTruth, images = [] }) {
   const { value, usage, model, fallback } = await runSubmitTask({
     client,
     system: SYSTEM,
-    user: buildUserMessage({ article, profile, today }),
+    user: buildUserMessage({ article, profile, today, groundTruth }),
+    images,
     submitTool: REPORT_TOOL,
     schema: ReportSchema,
     model: claudeModel,

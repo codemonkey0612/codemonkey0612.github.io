@@ -9,12 +9,14 @@ import {
   authorContext,
   autowrite,
   closingOf,
+  designGroundTruth,
   lastZennUpload,
   moveRefused,
   noteCompanions,
   notePrompt,
   openSlots,
   pickPillar,
+  portfolioNotePrompt,
   qiitaCompanions,
   readHistory,
   readNoteHistory,
@@ -290,6 +292,86 @@ test("the note prompt asks for note's readers and keeps the facts and the closin
   assert.match(system, /Never invent projects, clients, results, numbers, quotes or conversations/);
   assert.ok(system.includes(closing));
   assert.match(user, /Title: Zennの題/);
+});
+
+// ---------- note_portfolio: each morning's note post features one of your designs ----------
+
+const DESIGNS = `designs:
+  - { id: "1", group: web, title: "歯科医院「lino」のサイトをデザインしました", line: "予約カレンダーをファーストビューに置きました" }
+  - { id: "2", group: app, title: "社内ナレッジAI「TORI」の画面をデザインしました", line: "大きな質問欄で、すぐに使えるAI検索にしました" }
+  - { id: "3", group: ec, title: "果物の定期便のECサイトをデザインしました", line: "桃と木箱の写真で特別感を伝えます" }
+`;
+const designFiles = (ids = ["1", "2", "3"]) =>
+  Object.fromEntries(ids.flatMap((id) => [[`notes/portfolio/${id}.jpg`, `jpeg-${id}`], [`notes/covers/portfolio/${id}.jpg`, `cover-${id}`]]));
+const PORTFOLIO_BODY = `歯医者の予約、電話だと後回しにしがちですよね。今日はそんな悩みに向けたデザイン作品をご紹介します。\n\n${NOTE_BODY}`;
+const portfolioSteps = (checks) => {
+  const { steps, calls } = noteSteps(checks);
+  const seen = [];
+  return {
+    calls,
+    seen,
+    steps: {
+      ...steps,
+      writePortfolioNote: async (ctx) => (seen.push(["write", ctx.design.id, ctx.images.map((i) => [i.type, String(i.data)]), ctx.worksUrl]), { value: { title: "予約したくなる歯科サイトのデザイン", hashtags: ["デザイン", "Webデザイン"], body: PORTFOLIO_BODY }, usage }),
+      factcheck: async (article, p, extra = {}) => (seen.push(["factcheck", extra.groundTruth ?? null, (extra.images ?? []).length]), steps.factcheck(article, p)),
+    },
+  };
+};
+
+test("note_portfolio: each morning's note post features the next design, with its picture and cover", async () => {
+  const dir = repo({
+    "site/designs.yml": DESIGNS,
+    ...designFiles(),
+    "off-zenn/first-morning.md": zennWithClosing("2026-12-22 09:00"),
+    "articles/second-morning.md": zennWithClosing("2026-12-23 09:00"),
+  });
+  const { steps, seen, calls } = portfolioSteps([report()]);
+  const results = await noteCompanions({ root: dir, profile, config: { ...config, note_portfolio: true }, now: jst("2026-12-21T19:00"), steps, textlint: () => [] });
+  assert.deepEqual(results.map((r) => [r.status, r.portfolio, r.zenn]), [["scheduled", "1", "off-zenn/first-morning.md"], ["scheduled", "2", "articles/second-morning.md"]]);
+  assert.ok(!calls.some((c) => c[0] === "note"), "not the usual note version");
+  assert.deepEqual(seen[0], ["write", "1", [["image/jpeg", "jpeg-1"]], "https://codemonkey0612.github.io/works/"], "Claude sees the design");
+  assert.match(seen[1][1], /歯科医院「lino」/, "the fact-check is given the design's own words");
+  assert.equal(seen[1][2], 1, "and its picture");
+  const { data, content } = matter(fs.readFileSync(path.join(dir, "note-src/first-morning.md"), "utf8"));
+  assert.deepEqual([data.portfolio, data.cover, data.published_at, data.zenn], ["1", "covers/portfolio/1.jpg", "2026-12-22 09:00", "off-zenn/first-morning.md"]);
+  const parts = content.trim().split(/\n\n/);
+  assert.match(parts[0], /^歯医者の予約/, "the hook first");
+  assert.equal(parts[1], "![歯科医院「lino」のサイトをデザインしました](portfolio/1.jpg)", "then the picture");
+  assert.equal(matter(fs.readFileSync(path.join(dir, "note-src/second-morning.md"), "utf8")).data.cover, "covers/portfolio/2.jpg");
+});
+
+test("note_portfolio: a design that fails twice is skipped; when all are featured, the usual note version", async () => {
+  const dir = repo({ "site/designs.yml": DESIGNS, ...designFiles(), "off-zenn/a-morning.md": zennWithClosing("2026-12-22 09:00") });
+  const cfg = { ...config, note_portfolio: true };
+  const { steps: failing } = portfolioSteps([report([wrong])]);
+  const [first] = await noteCompanions({ root: dir, profile, config: cfg, now: jst("2026-12-21T19:00"), steps: failing, textlint: () => [] });
+  assert.deepEqual([first.status, first.portfolio], ["failed", "1"]);
+  assert.equal(matter(fs.readFileSync(path.join(dir, "note-src/a-morning.md"), "utf8")).data.status, "failed");
+  const [again] = await noteCompanions({ root: dir, profile, config: cfg, now: jst("2026-12-21T20:00"), steps: failing, textlint: () => [] });
+  assert.deepEqual([again.status, again.portfolio], ["failed", "1"], "a failed design is tried again");
+  // Design 1 has now failed twice: the next morning gets design 2.
+  fs.writeFileSync(path.join(dir, "off-zenn/b-morning.md"), zennWithClosing("2026-12-23 09:00"));
+  const { steps } = portfolioSteps([report()]);
+  const [next] = await noteCompanions({ root: dir, profile, config: cfg, now: jst("2026-12-21T21:00"), steps, textlint: () => [] });
+  assert.deepEqual([next.status, next.portfolio, next.zenn], ["scheduled", "2", "off-zenn/b-morning.md"]);
+
+  const all = repo({ "site/designs.yml": DESIGNS, ...designFiles(["1"]), "off-zenn/c-morning.md": zennWithClosing("2026-12-22 09:00"), "note-src/old.md": "---\ntitle: x\nportfolio: \"1\"\n---\nx\n" });
+  const { steps: s2, calls } = portfolioSteps([report()]);
+  const [plain] = await noteCompanions({ root: all, profile, config: cfg, now: jst("2026-12-21T19:00"), steps: s2, textlint: () => [] });
+  assert.equal(plain.portfolio, undefined, "designs 2 and 3 have no pictures, 1 is featured");
+  assert.ok(calls.some((c) => c[0] === "note"));
+});
+
+test("the portfolio prompt shows the design's own words and forbids an invented story", () => {
+  const design = { id: "1", group: "web", title: "歯科医院「lino」のサイトをデザインしました", line: "予約カレンダーを置きました" };
+  const service = { id: "wordpress", name: "WordPress・Webサイト制作", url: "https://x/services/wordpress/" };
+  const { system, user } = portfolioNotePrompt({ author: authorContext(profile), config, design, service, contactUrl: "https://lancers/c", worksUrl: "https://x/works/", today: "2026-12-22" });
+  assert.match(user, /Title \(the author's words\): 歯科医院「lino」/);
+  assert.match(user, /Summary \(the author's words\): 予約カレンダー/);
+  assert.match(system, /Never say or suggest that it was made for a client/);
+  assert.match(system, /never call it fictional/);
+  assert.ok(system.includes("→ [WordPress・Webサイト制作について](https://x/services/wordpress/) ／ [ほかのデザイン作品](https://x/works/) ／ [ランサーズで相談する](https://lancers/c)"));
+  assert.match(designGroundTruth(design), /予約カレンダーを置きました/);
 });
 
 // ---------- Zenn every few days, note and Qiita every morning ----------

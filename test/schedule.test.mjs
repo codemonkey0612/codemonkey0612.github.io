@@ -215,6 +215,21 @@ test("note_version: the note article the writer prepared goes to note in place o
   assert.deepEqual([copy.data.title, copy.data.hashtags], ["今日の記事", ["生成AI", "ai", "rag"]], "a failed note version: the Zenn copy, as before");
 });
 
+test("a note post about one of your designs gets the design's cover, its picture and #デザイン first", () => {
+  const version = `---\ntitle: 予約したくなる歯科サイトのデザイン\nhashtags:\n  - デザイン\n  - Webデザイン\nzenn: off-zenn/day-1.md\nportfolio: "775315"\ncover: covers/portfolio/775315.jpg\npublished_at: "2026-12-22 09:00"\n---\n\n歯医者の予約の話です。\n\n![歯科医院](portfolio/775315.jpg)\n\n本文。\n`;
+  const dir = repo({ "off-zenn/day-1.md": zenn("今日の記事", { at: "2026-12-22 09:00" }), "note-src/day-1.md": version, "notes/covers/portfolio/775315.jpg": "jpeg" });
+  let chosen = 0;
+  crosspost({ root: dir, profile, now: jst("2026-12-22T12:00"), qiita: false, note: true, cover: () => (chosen++, "covers/1351631.jpg") });
+  const { data, content } = matter(fs.readFileSync(path.join(dir, "notes/day-1.md"), "utf8"));
+  assert.deepEqual([data.title, data.cover, data.hashtags, chosen], ["予約したくなる歯科サイトのデザイン", "covers/portfolio/775315.jpg", ["デザイン", "Webデザイン"], 0]);
+  assert.match(content, /!\[歯科医院\]\(portfolio\/775315\.jpg\)/, "the picture, next to the post (notes/portfolio/)");
+
+  // A cover the version names but that isn't there: a package image, as before.
+  const missing = repo({ "off-zenn/day-1.md": zenn("今日の記事", { at: "2026-12-22 09:00" }), "note-src/day-1.md": version });
+  crosspost({ root: missing, profile, now: jst("2026-12-22T12:00"), qiita: false, note: true, cover: () => "covers/1351631.jpg" });
+  assert.equal(matter(fs.readFileSync(path.join(missing, "notes/day-1.md"), "utf8")).data.cover, "covers/1351631.jpg");
+});
+
 test("a morning's article in off-zenn/ gets its note copy too, and a copy stays ours when its article moves there", () => {
   const now = jst("2026-11-10T09:00");
   const dir = repo({ "off-zenn/off-zenn-day-1.md": zenn("note向けの日", { at: "2026-11-10 09:00" }) });

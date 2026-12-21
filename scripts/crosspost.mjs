@@ -77,8 +77,9 @@ function qiitaCopy(a, { root, base, topics, profile }) {
 /**
  * note readers browse a few big hashtags (each has a 人気 list), so every post carries one of
  * them: #生成AI when it's about AI, otherwise #仕事術. First, so it survives note's limit of 5.
+ * A post about one of your designs comes with #デザイン first (the writer is told to).
  */
-export const BIG_HASHTAGS = ["生成AI", "仕事術"];
+export const BIG_HASHTAGS = ["生成AI", "仕事術", "デザイン"];
 export function withBigHashtag(tags, text) {
   const list = [...new Set(tags.map((t) => String(t).replace(/^#/, "")).filter(Boolean))];
   if (list.some((t) => BIG_HASHTAGS.includes(t))) return list.slice(0, 5);
@@ -99,10 +100,13 @@ function noteCopy(a, { root, base, topics, cover }) {
   const fm = { title, status: "ready", hashtags: withBigHashtag(tags, `${title} ${tags.join(" ")} ${version ? version.content : a.content}`) };
   for (const k of ["cover", "note_id", "note_key", "note_hash"]) if (old?.data[k] != null) fm[k] = old.data[k];
   fm.url = null;
-  // Your own header image (notes/<slug>.png or .jpg, 1280×670) wins; otherwise the package
-  // image that fits the article best (notes/covers/covers.yml).
+  // Your own header image (notes/<slug>.png or .jpg, 1280×670) wins; then the one the note
+  // version names (a post about one of your designs: notes/covers/portfolio/<id>.jpg);
+  // otherwise the package image that fits the article best (notes/covers/covers.yml).
   const own = ["png", "jpg", "jpeg"].map((ext) => path.join(root, "notes", `${a.slug}.${ext}`)).find((f) => fs.existsSync(f));
+  const versionCover = typeof version?.data.cover === "string" && fs.existsSync(path.join(root, "notes", version.data.cover)) ? version.data.cover : null;
   if (own) fm.cover = path.basename(own);
+  else if (versionCover) fm.cover = versionCover;
   else if (!fm.cover && cover) {
     const chosen = cover({ title: a.data.title, topics });
     if (chosen) fm.cover = chosen;

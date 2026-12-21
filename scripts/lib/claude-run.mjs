@@ -71,8 +71,12 @@ export async function runSubmitTask({
   what,
   ErrorClass = Error,
   log = () => {},
+  images = [], // [{ type: "image/jpeg", data: Buffer }]: shown to Claude before the text
 }) {
-  const messages = [{ role: "user", content: user }];
+  const content = images.length
+    ? [...images.map((img) => ({ type: "image", source: { type: "base64", media_type: img.type, data: Buffer.from(img.data).toString("base64") } })), { type: "text", text: user }]
+    : user;
+  const messages = [{ role: "user", content }];
   const usage = emptyUsage();
   const tools = [...(maxSearches > 0 ? [{ type: "web_search_20260209", name: "web_search", max_uses: maxSearches }] : []), submitTool];
   let bad = 0;

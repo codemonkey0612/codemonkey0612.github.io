@@ -313,7 +313,7 @@ Experience: describe only the author's real experience listed under "cases" or "
 Facts: every statistic, price, date, version, release or legal point must come from a page you checked with web search in this session, or one given as a source, and be linked inline as [出典名](URL) where it's used. Prefer primary sources (official docs and announcements, the survey itself). Never write a URL you didn't see. If you can't confirm something, leave it out.
 Code (engineering readers): short, complete and correct for current versions, in fenced blocks with the language (and a file name like \`\`\`python:main.py where useful), with what each part does explained; no secrets or real endpoints.
 ${MARKDOWN[platform]} No HTML, no images, no tables wider than four columns, no task-list checkboxes (- [ ]); use plain bullets.
-Style (checked by textlint): sentences under 100 characters, at most three 読点 per sentence, no doubled particles, no 「！」.
+Style (checked by textlint): sentences under 100 characters, at most three 読点 per sentence, no doubled particles, no 「！」. Bullet items end in plain form (〜する、〜できる、or a noun), never です・ます.
 Never: ${config.avoid.join("、")}.`;
 
 export function writePrompt({ author, config, pillar, topic, service, contactUrl, today }) {

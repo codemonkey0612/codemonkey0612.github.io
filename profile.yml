@@ -190,7 +190,7 @@ cases:
 # Shown in full on /reviews/; `quote` is the excerpt used on the home and service
 # pages; `featured` ones appear on the home page. Add new reviews at the top.
 testimonials:
-  # 29th review, for package 1319677; copied from the Lancers profile on 2026-12-21.
+  # Review for package 1319677; copied from the Lancers profile on 2026-12-21.
   - id: lancers-package-1319677-20261214
     date: 2026-12-14
     job: "Web・システムのセキュリティ診断と対策を行います"
@@ -199,6 +199,13 @@ testimonials:
     date: 2026-12-10
     job: "【システム開発】Shopify×eSIM API×LINE連携｜eSIMの自動発行・LINE送信"
     comment: "丁寧に対応していただきありがとうございました！こちらの細かいご要望にも応えて頂き、大変助かりました！"
+  # Job 5626155 (a repeat order from the client of inkscape-svg, a different job, so not on that
+  # case page); copied from the Lancers profile on 2026-12-21.
+  - id: lancers-job-5626155
+    date: 2026-11-12
+    job: "Inkscapeのエクステンション作成（Wordファイル（横書き・縦書き）を読み込み、SVG変換）"
+    repeat: 2回リピート
+    comment: "非常に技術力が高いです。他の方ができなかった対応をしていただきました。また、対応も迅速で素早かったです。ありがとうございました。"
   - id: lancers-5491362
     date: 2026-08-19
     job: "IT・通信・インターネットのWebシステム開発・プログラミング"

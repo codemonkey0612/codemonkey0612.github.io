@@ -159,3 +159,7 @@ anthropic-wag-ai-agent-authorization:
   url: https://bsky.app/profile/naviwork.bsky.social/post/3n55kblgadh2l
   uri: at://did:plc:kubwclkx7cmwzz4zy6uyrmuq/app.bsky.feed.post/3n55kblgadh2l
   at: 2026-12-21T03:00:22.238Z
+live-streaming-recording-ffmpeg-ops:
+  url: https://bsky.app/profile/naviwork.bsky.social/post/3n5a2qlg2tp2p
+  uri: at://did:plc:kubwclkx7cmwzz4zy6uyrmuq/app.bsky.feed.post/3n5a2qlg2tp2p
+  at: 2026-12-22T03:00:24.183Z

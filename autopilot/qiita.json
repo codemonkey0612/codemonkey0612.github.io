@@ -921,5 +921,23 @@
       "web_search_requests": 1
     },
     "cost_usd": 0.26
+  },
+  {
+    "date": "2026-12-25 09:00",
+    "zenn": "articles/delivery-status-design-70-percent.md",
+    "written_at": "2026-12-22T23:48:50.128Z",
+    "title": "配送ステータスの二重送信と順序逆転をPostgreSQLで防ぐ冪等な更新API設計",
+    "file": "qiita/delivery-status-design-70-percent.md",
+    "status": "scheduled",
+    "fact_check_warnings": 2,
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 8,
+      "output_tokens": 5030,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 30606,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.13
   }
 ]

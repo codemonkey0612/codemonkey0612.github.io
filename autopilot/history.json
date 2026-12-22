@@ -1465,5 +1465,14 @@
       "web_search_requests": 2
     },
     "cost_usd": 0.22
+  },
+  {
+    "date": "2026-12-24 09:00",
+    "slug": "dpop-bearer-token-leak-checklist",
+    "title": "Bearerトークン漏えいに備える：OAuth統一案件の経験から、DPoP導入前に見直す4点",
+    "file": "off-zenn/dpop-bearer-token-leak-checklist.md",
+    "written_at": "2026-12-22T02:41:04.035Z",
+    "status": "zenn refused",
+    "cost_usd": 0
   }
 ]

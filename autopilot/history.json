@@ -1444,5 +1444,26 @@
     "written_at": "2026-12-21T08:58:44.510Z",
     "status": "zenn refused",
     "cost_usd": 0
+  },
+  {
+    "date": "2026-12-24 09:00",
+    "pillar": "ai-software",
+    "written_at": "2026-12-22T01:22:07.734Z",
+    "zenn": true,
+    "slug": "dpop-bearer-token-leak-checklist",
+    "title": "Bearerトークン漏えいに備える：OAuth統一案件の経験から、DPoP導入前に見直す4点",
+    "service": "quality",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "file": "articles/dpop-bearer-token-leak-checklist.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 20,
+      "output_tokens": 7316,
+      "cache_read_input_tokens": 55934,
+      "cache_creation_input_tokens": 46948,
+      "web_search_requests": 2
+    },
+    "cost_usd": 0.22
   }
 ]

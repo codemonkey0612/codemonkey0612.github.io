@@ -903,5 +903,23 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.24
+  },
+  {
+    "date": "2026-12-24 09:00",
+    "zenn": "articles/dpop-bearer-token-leak-checklist.md",
+    "written_at": "2026-12-22T01:22:07.734Z",
+    "title": "DPoPのjti再利用検知をRedisで原子的に実装し、htuのプロキシずれも潰す",
+    "file": "qiita/dpop-bearer-token-leak-checklist.md",
+    "status": "scheduled",
+    "fact_check_warnings": 1,
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 20,
+      "output_tokens": 9816,
+      "cache_read_input_tokens": 32731,
+      "cache_creation_input_tokens": 56796,
+      "web_search_requests": 1
+    },
+    "cost_usd": 0.26
   }
 ]

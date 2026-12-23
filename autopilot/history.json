@@ -1504,5 +1504,26 @@
     "written_at": "2026-12-23T01:25:12.897Z",
     "status": "zenn refused",
     "cost_usd": 0
+  },
+  {
+    "date": "2026-12-26 09:00",
+    "pillar": "sme",
+    "written_at": "2026-12-23T23:43:16.736Z",
+    "zenn": true,
+    "slug": "excel-manual-entry-first-step-2027",
+    "title": "年末年始に「紙とExcelの転記」をやめたい会社へ：作業を約75%減らした案件から考える、来年最初の一手",
+    "service": "system",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "file": "articles/excel-manual-entry-first-step-2027.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 20,
+      "output_tokens": 8316,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 66602,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.25
   }
 ]

@@ -885,5 +885,24 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.15
+  },
+  {
+    "date": "2026-12-26 09:00",
+    "zenn": "articles/excel-manual-entry-first-step-2027.md",
+    "written_at": "2026-12-23T23:43:16.736Z",
+    "portfolio": "775309",
+    "title": "霧の稜線の写真に、買い物ボタンを重ねてみた。アウトドアECのトップ画面デザイン",
+    "file": "note-src/excel-manual-entry-first-step-2027.md",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 8,
+      "output_tokens": 2183,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 18600,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.07
   }
 ]

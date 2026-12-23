@@ -939,5 +939,23 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.13
+  },
+  {
+    "date": "2026-12-26 09:00",
+    "zenn": "articles/excel-manual-entry-first-step-2027.md",
+    "written_at": "2026-12-23T23:43:16.736Z",
+    "title": "列名バラバラのExcelをpandasで統合し、重複集計と再処理を防ぐ実装",
+    "file": "qiita/excel-manual-entry-first-step-2027.md",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 26,
+      "output_tokens": 15060,
+      "cache_read_input_tokens": 14498,
+      "cache_creation_input_tokens": 82410,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.36
   }
 ]

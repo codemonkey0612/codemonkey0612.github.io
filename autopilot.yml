@@ -66,14 +66,17 @@ bluesky: auto         # auto: announce each new article on Bluesky (title, openi
 # ためデプロイされませんでした」; counted over about the last 24 hours, scheduled ones included,
 # and the cap moves with your recent pace; Zenn publishes no numbers and doesn't retry a refused
 # article). Yours were accepted 48, 71 and 92 hours after the previous kept upload and refused at
-# 24–50 and, on 2026-11-19, at 68, so since 2026-11-21 Zenn gets an article about every 4 days
-# (every 3 from 11-18) while note and Qiita get one every morning. An article Zenn refuses anyway
-# moves to off-zenn/ on the next run (its note and Qiita posts still go out; Bluesky links the
-# note post). The three Zenn refused on 2026-11-12/14/15 (and again on 11-18) are in off-zenn/
+# 24–50 and, on 2026-11-19, at 68, so from 2026-11-21 Zenn got an article about every 4 days
+# (every 3 from 11-18). On 2026-12-11 one was refused 4 days after the previous upload, and then
+# 13 more in a row (a bug sent one daily after each refusal; fixed 12-25), so since 2026-12-25
+# Zenn gets one every 7 days (your choice) while note and Qiita get one every morning. An
+# article Zenn refuses anyway moves to off-zenn/ on the next run (its note and Qiita posts still
+# go out; Bluesky links the note post). The three Zenn refused on 2026-11-12/14/15 (and again on 11-18) are in off-zenn/
 # too, and stay on note and Qiita only (your choice).
 zenn:
-  every_days: 4           # an article goes to Zenn when the last one the writer sent there (and
-                          # Zenn kept) is at least this many days old, less 6 hours (4: 90 h);
+  every_days: 7           # an article goes to Zenn when the last one the writer sent there
+                          # (taken or refused) is at least this many days old, less 6 hours
+                          # (7: 162 h; at most 7);
                           # the other mornings' articles go to note and Qiita only (off-zenn/).
                           # 1: every article goes to Zenn.
   requeue_missing: false  # false: an article Zenn refused moves to off-zenn/ (above) | true: an

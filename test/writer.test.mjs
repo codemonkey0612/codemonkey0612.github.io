@@ -422,7 +422,27 @@ test("an article Zenn refused moves to off-zenn/ (it still goes to note and Qiit
   assert.ok(fs.existsSync(path.join(dir, "articles/held-by-zenn.md")), "403: Zenn holds it");
   assert.ok(fs.existsSync(path.join(dir, "articles/just-sent-one.md")), "sent under an hour ago");
   assert.ok(fs.existsSync(path.join(dir, "articles/written-by-hand.md")), "not sent by the writer");
-  assert.equal(lastZennUpload(dir).toISOString(), jst("2026-11-20T04:00").toISOString(), "a refused upload isn't Zenn's last one");
+  assert.equal(lastZennUpload(dir).toISOString(), jst("2026-11-20T04:00").toISOString());
+});
+
+test("a refused upload counts as an upload: the next article waits the full interval, not one day", async () => {
+  // 12-13 to 12-25: each refusal was forgotten, so every morning's article went to Zenn and was refused.
+  const sent = (slug, at, extra = {}) => ({ slug, status: "scheduled", pillar: "sme", date: "2026-12-14 09:00", written_at: jst(at).toISOString(), ...extra });
+  const dir = repo({
+    "off-zenn/refused-one.md": zenn("2026-12-14 09:00"),
+    "autopilot/history.json": JSON.stringify([
+      sent("refused-one", "2026-12-12T04:13", { zenn: true }),
+      { slug: "refused-one", status: "zenn refused", date: "2026-12-14 09:00", written_at: jst("2026-12-12T05:30").toISOString() },
+      sent("never-on-zenn", "2026-12-12T06:13", { zenn: false }),
+    ]),
+  });
+  assert.equal(lastZennUpload(dir).toISOString(), jst("2026-12-12T04:13").toISOString(), "the refused attempt, not the off-Zenn one");
+  const cfg = { ...config, max_per_run: 1, zenn: { every_days: 4 } };
+  const { steps } = fakeSteps({ checks: [report()] });
+  const [next] = await autowrite({ root: dir, profile, config: cfg, now: jst("2026-12-13T04:13"), steps, textlint: () => [] });
+  assert.equal(next.zenn, false, "a day after a refusal: not to Zenn");
+  const later = await autowrite({ root: dir, profile, config: cfg, now: jst("2026-12-16T04:13"), steps, textlint: () => [] });
+  assert.equal(later[0].zenn, true, "4 days after it: Zenn again");
 });
 
 test("note and Qiita versions are written for every morning's article, on Zenn or not; `only` limits them", async () => {

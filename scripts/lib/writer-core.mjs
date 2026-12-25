@@ -184,14 +184,18 @@ export async function requeueMissing({ root, now, slot, zennStatus, log = () => 
 const HOUR_MS = 3_600_000;
 
 /**
- * When the writer last sent an article to Zenn that Zenn still has: the latest written_at of
- * its runs for articles now in articles/ (one Zenn refused has been moved out by moveRefused,
- * so it doesn't count). Null if there's none.
+ * When the writer last sent an article to Zenn, taken or refused: the latest written_at of its
+ * runs for articles in articles/, or sent there (zenn: true) and moved out since because Zenn
+ * refused them. Null if there's none. Until 2026-12-25 a refused one didn't count, so after
+ * each refusal the next morning's article went straight to Zenn: 13 days in a row from 12-13,
+ * all refused, which kept the account at Zenn's limit.
  */
 export function lastZennUpload(root, history = readHistory(root)) {
   const onZenn = new Set(zennArticles(root).map((a) => a.slug));
+  const refused = new Set(history.filter((h) => h.status === "zenn refused" && h.slug).map((h) => h.slug));
+  const sent = (h) => onZenn.has(h.slug) || refused.has(h.slug) || h.zenn === true;
   const times = history
-    .filter((h) => h.slug && onZenn.has(h.slug) && ["scheduled", "requeued", "in review"].includes(h.status) && h.written_at)
+    .filter((h) => h.slug && sent(h) && ["scheduled", "requeued", "in review"].includes(h.status) && h.written_at)
     .map((h) => Date.parse(h.written_at))
     .filter(Number.isFinite);
   return times.length ? new Date(Math.max(...times)) : null;

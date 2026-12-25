@@ -171,3 +171,7 @@ dpop-bearer-token-leak-checklist:
   url: https://bsky.app/profile/naviwork.bsky.social/post/3n5f3oipepn2a
   uri: at://did:plc:kubwclkx7cmwzz4zy6uyrmuq/app.bsky.feed.post/3n5f3oipepn2a
   at: 2026-12-24T03:00:26.789Z
+delivery-status-design-70-percent:
+  url: https://bsky.app/profile/naviwork.bsky.social/post/3n5hm54odxj2t
+  uri: at://did:plc:kubwclkx7cmwzz4zy6uyrmuq/app.bsky.feed.post/3n5hm54odxj2t
+  at: 2026-12-25T03:00:17.624Z

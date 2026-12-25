@@ -997,5 +997,23 @@
       "web_search_requests": 5
     },
     "cost_usd": 0.48
+  },
+  {
+    "date": "2026-12-28 09:00",
+    "zenn": "off-zenn/ipa-exam-reform-hiring-developers.md",
+    "written_at": "2026-12-25T23:25:51.378Z",
+    "title": "資格名の新旧混在でスキル検索が壊れない正規化マスタをPythonで作る",
+    "file": "qiita/ipa-exam-reform-hiring-developers.md",
+    "status": "scheduled",
+    "fact_check_warnings": 1,
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 28,
+      "output_tokens": 8299,
+      "cache_read_input_tokens": 89074,
+      "cache_creation_input_tokens": 61278,
+      "web_search_requests": 3
+    },
+    "cost_usd": 0.28
   }
 ]

@@ -1546,5 +1546,26 @@
       "web_search_requests": 3
     },
     "cost_usd": 0.61
+  },
+  {
+    "date": "2026-12-28 09:00",
+    "pillar": "news",
+    "written_at": "2026-12-25T23:25:51.378Z",
+    "zenn": false,
+    "slug": "ipa-exam-reform-hiring-developers",
+    "title": "情報処理技術者試験が再編へ（経産省12/22発表）：開発者の資格をどう見るか",
+    "service": "ai-consulting",
+    "status": "scheduled",
+    "fact_check_warnings": 4,
+    "file": "off-zenn/ipa-exam-reform-hiring-developers.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 44,
+      "output_tokens": 8575,
+      "cache_read_input_tokens": 260637,
+      "cache_creation_input_tokens": 63111,
+      "web_search_requests": 19
+    },
+    "cost_usd": 0.49
   }
 ]

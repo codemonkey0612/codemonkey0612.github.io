@@ -923,5 +923,47 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.07
+  },
+  {
+    "date": "2026-12-26 09:00",
+    "zenn": "articles/excel-manual-entry-first-step-2027.md",
+    "written_at": "2026-12-25T19:13:55.088Z",
+    "portfolio": "775309",
+    "title": "写真を見ながらそのまま買える、アウトドアブランドECサイトを作りました",
+    "file": "note-src/excel-manual-entry-first-step-2027.md",
+    "status": "failed",
+    "problems": [
+      "fact-check (self_claim, unsupported): 「Shopify・MakeShopなどのECサイト構築についても、ご相談内容に応じて対応できるかどうかをお答えします。」 — プロフィールにはShopifyやMakeShopの実績や資格が記載されていません。相談の上で可否を答えるという表現にとどめており、実績を主張してはいません。ただし、このサイト自体の技術やプラットフォームは不明です。 Fix: このサイトがShopifyなどで作られたと読めないよう、「私ならご相談内容に応じて対応可否をお答えします」程度に留めてください。"
+    ],
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 24,
+      "output_tokens": 7508,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 67679,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.24
+  },
+  {
+    "date": "2026-12-27 09:00",
+    "zenn": "off-zenn/multitenant-rag-tenant-isolation-test.md",
+    "written_at": "2026-12-25T19:13:55.088Z",
+    "portfolio": "775309",
+    "title": "写真を見ながらそのまま買える、アウトドアブランドのECサイトを作りました",
+    "file": "note-src/multitenant-rag-tenant-isolation-test.md",
+    "status": "failed",
+    "problems": [
+      "fact-check (self_claim, unsupported): 「→ [ECサイト構築について](https://shanaiai.com/services/shopify/)」 — リンク先名がshopifyで、NOKKAがShopifyで作られたと読まれるおそれがあります。画面や題名は使用技術を示していません。 Fix: NOKKAの使用技術と誤解されないよう、一般的なEC構築サービスの案内であることを明記するか、リンク名を変えてください。"
+    ],
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 24,
+      "output_tokens": 8115,
+      "cache_read_input_tokens": 3682,
+      "cache_creation_input_tokens": 63857,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.24
   }
 ]

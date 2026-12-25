@@ -965,5 +965,50 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.24
+  },
+  {
+    "date": "2026-12-26 09:00",
+    "zenn": "articles/excel-manual-entry-first-step-2027.md",
+    "written_at": "2026-12-25T21:14:00.249Z",
+    "portfolio": "775310",
+    "title": "旬の桃が定期便で届く。果物ECサイト「季節の箱」を作りました",
+    "file": "note-src/excel-manual-entry-first-step-2027.md",
+    "status": "failed",
+    "problems": [
+      "fact-check (self_claim, unsupported): 「4. 内容を確認して、カートへ進む」 — 最初の画面にはカートのアイコンと「定期便を選ぶ」ボタンはありますが、ボタン押下後の遷移(内容確認の画面やカートへの流れ)は画面に示されていません。 Fix: 「ボタンを押した後は、内容を確認してカートへ進む流れになると想定します」のように、想定として書き直してください。"
+    ],
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 24,
+      "output_tokens": 8121,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 68081,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.25
+  },
+  {
+    "date": "2026-12-27 09:00",
+    "zenn": "off-zenn/multitenant-rag-tenant-isolation-test.md",
+    "written_at": "2026-12-25T21:14:00.249Z",
+    "portfolio": "775310",
+    "title": "旬の桃が定期便で届く。果物ECサイト「季節の箱」を作りました",
+    "file": "note-src/multitenant-rag-tenant-isolation-test.md",
+    "status": "failed",
+    "problems": [
+      "fact-check (statistic, supported): 「山梨の桃便り（全3回）：約2kg（6〜8玉）×全3回、¥12,800（税込・送料込）。「人気 No.1」の印つき」 — 画面の表示と一致します。",
+      "fact-check (statistic, supported): 「福島の桃便り（全4回）：約2kg（6〜8玉）×全4回、¥16,800（税込・送料込）」 — 画面の表示と一致します。",
+      "fact-check (statistic, supported): 「長野の桃便り（全2回）：約2.5kg（5〜11玉）×全2回、¥9,800（税込・送料込）」 — 画面の表示と一致します。",
+      "fact-check (self_claim, unsupported): 「Shopify・MakeShopでのECサイト構築のご相談もお受けします。」 — サービス案内であり、「季節の箱」がShopifyやMakeShopで作られたとは述べていません。ただ、読者がそう受け取る恐れがあります。プロフィールにもこれらのプラットフォームの記載はありません。 Fix: 「季節の箱」の制作技術とは別の案内だと分かるようにするか、対応可能な範囲をプロフィールに沿って書いてください。"
+    ],
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 24,
+      "output_tokens": 7227,
+      "cache_read_input_tokens": 3680,
+      "cache_creation_input_tokens": 63606,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.23
   }
 ]

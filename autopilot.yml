@@ -42,14 +42,15 @@ note_version: true    # true (since 2026-11-18): the writer also writes a separa
                       # topic, checked like the others (note-src/<slug>.md); it goes to note in
                       # place of the article's copy. About $0.3 more per article. If it isn't
                       # ready or fails its checks, note gets the article's copy | false: the copy.
-note_portfolio: true  # true (since 2026-12-22, your request): that note article is about one of
-                      # your designs instead (site/designs.yml, in Lancers' order, one a morning,
-                      # 99 in all): its picture after the opening, a guided tour of what it does
-                      # and tips readers can use, and its own cover (notes/covers/portfolio/,
-                      # made by node scripts/portfolio-images.mjs). Claude sees the design; it
-                      # tells only what the picture and your title and summary show (no client,
-                      # launch or results). A design that fails its checks twice is skipped.
-                      # When every design has been shown: the usual note article | false: that.
+note_portfolio: true  # true (since 2026-12-22, your request): that note article introduces one of
+                      # the websites and systems you made instead (site/designs.yml, in Lancers'
+                      # order, one a morning, 99 in all; since 12-25 about the site or system
+                      # itself: what it is, who it's for, what you can do on it, how it's used,
+                      # not its design): its first screen after the opening, and its own cover
+                      # (notes/covers/portfolio/, made by node scripts/portfolio-images.mjs).
+                      # Claude sees the screen; it tells only what the screen and your title and
+                      # summary show (no client, launch, users or results). One that fails its
+                      # checks twice is skipped. After the last: the usual note article | false.
 qiita: daily         # daily: the writer also writes a separate Qiita article for each morning
                       # (engineer-facing, working code, no links to your site, Lancers, Zenn or
                       # note, little text shared with the Zenn article) and the Publish job posts

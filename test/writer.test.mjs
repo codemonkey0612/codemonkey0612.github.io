@@ -370,16 +370,21 @@ test("note_portfolio: a design that fails twice is skipped; when all are feature
   assert.ok(calls.some((c) => c[0] === "note"));
 });
 
-test("the portfolio prompt shows the design's own words and forbids an invented story", () => {
+test("the portfolio prompt introduces the site or system itself, with the author's own words, and forbids an invented story", () => {
   const design = { id: "1", group: "web", title: "歯科医院「lino」のサイトをデザインしました", line: "予約カレンダーを置きました" };
   const service = { id: "wordpress", name: "WordPress・Webサイト制作", url: "https://x/services/wordpress/" };
   const { system, user } = portfolioNotePrompt({ author: authorContext(profile), config, design, service, contactUrl: "https://lancers/c", worksUrl: "https://x/works/", today: "2026-12-22" });
   assert.match(user, /Title \(the author's words\): 歯科医院「lino」/);
   assert.match(user, /Summary \(the author's words\): 予約カレンダー/);
+  assert.match(system, /Introduce the website or system itself/);
+  assert.match(system, /this is not a design review/);
+  assert.match(system, /the author made this website/);
   assert.match(system, /Never say or suggest that it was made for a client/);
   assert.match(system, /never call it fictional/);
-  assert.ok(system.includes("→ [WordPress・Webサイト制作について](https://x/services/wordpress/) ／ [ほかのデザイン作品](https://x/works/) ／ [ランサーズで相談する](https://lancers/c)"));
+  assert.ok(system.includes("→ [WordPress・Webサイト制作について](https://x/services/wordpress/) ／ [制作したサイト・システム一覧](https://x/works/) ／ [ランサーズで相談する](https://lancers/c)"));
+  assert.match(portfolioNotePrompt({ author: authorContext(profile), config, design: { ...design, group: "app" }, service, contactUrl: "c", worksUrl: "w", today: "t" }).system, /the author made this system/);
   assert.match(designGroundTruth(design), /予約カレンダーを置きました/);
+  assert.match(designGroundTruth(design), /the author made it/);
 });
 
 // ---------- Zenn every few days, note and Qiita every morning ----------

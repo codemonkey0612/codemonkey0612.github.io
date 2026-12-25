@@ -1,5 +1,5 @@
 ---
-title: pgvectorのHNSW＋テナント絞り込みで検索結果が欠ける問題を、反復スキャンと件数テストで直す
+title: pgvectorのHNSWでテナント絞り込み後に0件になる問題を、iterative scanと件数テストで防ぐ
 tags:
   - PostgreSQL
   - pgvector
@@ -13,139 +13,134 @@ status: failed
 ---
 
 <!-- autopilot: not posted to Qiita, these checks still failed:
-- validate: statistics (10%) but no source links: link the survey or study
+- validate: statistics (10%, 0.07%, 0.66%, 1%) but no source links: link the survey or study
 -->
 
-マルチテナントRAGでHNSWインデックスを張ると、テナントで絞り込んだ検索が指定件数より少なく返ることがあります。この記事では、原因の整理、反復スキャンの設定、件数を固定するテストまでをコードで示します。
+マルチテナントRAGでpgvectorのHNSWを使うと、`WHERE tenant_id = ...` を付けただけで検索結果が想定より少なくなることがあります。この記事では、その原因と、iterative index scanによる対処、件数を固定するテストまでをPythonで示します。
 
 ## 何が起きるのか
 
-近似インデックスでは絞り込みがインデックス走査の後に適用されます。[pgvector公式README](https://github.com/pgvector/pgvector/blob/master/README.md)には、条件に合う行が全体の10%でHNSWの `hnsw.ef_search` が既定の40なら、平均4行しか一致しないと書かれています。この10%はREADMEが挙げる例示の数字で、実測した統計ではありません。
+[pgvector公式README](https://github.com/pgvector/pgvector/blob/master/README.md)によると、近似インデックスでは絞り込みがインデックス走査の後に適用されます。READMEの例では、条件に合う行が全体の10%で `hnsw.ef_search` が既定の40なら、平均で4件しか残りません。
 
-小さなテナントほど該当行の割合が低く、5件を頼んでも1〜2件、最悪0件になりえます。RAGでは「資料が足りない」と誤判定され、回答品質の問題に見えてしまいます。原因が検索側にあると気づきにくい点が厄介です。
+RAGでは、これが「資料に記載がありません」という誤った回答に直結します。件数が足りないとき、他テナントの文書で埋めて返すのは論外です。足りないなら足りないまま返すか、検索を続けて埋めるかの二択です。ここでは後者を扱います。
 
-私が避けたいのは、件数不足を他テナントの行で埋める対処です。テナント分離は崩さず、足りない分はインデックス側の設定で補います。
+## 前提
 
-## 環境
+- PostgreSQL＋pgvector 0.8.0以上（iterative scanは0.8.0から）
+- Python 3.11以上、psycopg 3
+- テーブルは `chunks(tenant_id uuid, embedding vector(1536), ...)` で、HNSWインデックス作成済み
 
-- PostgreSQL 16前後とpgvector 0.8.0以上（反復スキャンが入ったバージョン）
-- Python 3.11、psycopg 3
-- テーブルは `chunks(tenant_id, allowed_roles, content, embedding)` を想定する
+テナント分離そのもの（RLSなど）は別の話なので、ここでは触れません。
 
-## 手順1：反復スキャンを有効にする
+## 手順1：iterative scanを有効にする
 
-[pgvector公式README](https://github.com/pgvector/pgvector/blob/master/README.md)では、0.8.0以降で反復スキャンを使えると説明されています。十分な結果が出るか、`hnsw.max_scan_tuples` の上限に達するまで、インデックスをさらに走査します。ここでは上限に20000を指定します。
+[pgvector公式README](https://github.com/pgvector/pgvector/blob/master/README.md)では、0.8.0から有効にすると、十分な結果が見つかるまでインデックスを追加で走査します。上限は `hnsw.max_scan_tuples`（READMEの記載では既定20,000）です。モードは次の2つです。
 
-接続全体ではなく、トランザクション単位で設定します。プールで接続が使い回されても、設定が他の処理へ漏れません。
+- `strict_order`：距離順を保つ
+- `relaxed_order`：順序が多少前後してもよい代わりに、再現率を取りやすい
+
+私なら、RAGの検索では最初に `strict_order` を選びます。上位のチャンクほどプロンプトの先頭に置く設計だと、順序が崩れると回答の揺れが読みにくくなるためです。速度が足りないと分かってから `relaxed_order` を検討します。
+
+設定は接続に残らないよう、トランザクション内の `SET LOCAL` にします。コネクションプールで他のリクエストに設定が漏れません。
 
 ```python:search.py
 import psycopg
-
-SQL = """
-SELECT id, tenant_id, content
-FROM chunks
-WHERE tenant_id = %(tenant)s
-  AND allowed_roles && %(roles)s::text[]
-ORDER BY embedding <=> %(vec)s::vector
-LIMIT %(k)s
-"""
+from uuid import UUID
 
 
 def vec_literal(v: list[float]) -> str:
     return "[" + ",".join(f"{x:.8f}" for x in v) + "]"
 
 
-def search(conn: psycopg.Connection, tenant, roles, vec, k=5):
+def search_chunks(
+    conn: psycopg.Connection,
+    tenant_id: UUID,
+    query_vec: list[float],
+    k: int = 5,
+    max_scan_tuples: int = 20000,
+) -> list[tuple]:
     with conn.transaction():
-        conn.execute("SELECT set_config('app.tenant_id', %s, true)", (str(tenant),))
+        conn.execute("SELECT set_config('app.tenant_id', %s, true)", (str(tenant_id),))
         conn.execute("SET LOCAL hnsw.iterative_scan = strict_order")
-        conn.execute("SET LOCAL hnsw.max_scan_tuples = 20000")
+        # SET LOCALはパラメータ化できないため、int()で数値化して埋め込む
+        conn.execute(f"SET LOCAL hnsw.max_scan_tuples = {int(max_scan_tuples)}")
         cur = conn.execute(
-            SQL,
-            {"tenant": tenant, "roles": list(roles), "vec": vec_literal(vec), "k": k},
+            """
+            SELECT id, tenant_id, content
+            FROM chunks
+            WHERE tenant_id = %s
+            ORDER BY embedding <=> %s::vector
+            LIMIT %s
+            """,
+            (tenant_id, vec_literal(query_vec), k),
         )
-        cols = [d.name for d in cur.description]
-        return [dict(zip(cols, r)) for r in cur.fetchall()]
+        return cur.fetchall()
 ```
 
-- `set_config` の第3引数 `true` で、テナント設定をトランザクション限りにする（RLSの参照用）
-- `strict_order` は距離順を保つ。`relaxed_order` は順序が緩むため、私なら最初は `strict_order` を選ぶ
-- `WHERE tenant_id` はRLSと二重に書く。設定漏れをテストで拾える
+解説します。
 
-## 手順2：小さなテナントは完全一致検索に切り替える
+- `set_config(..., true)` はRLS用のテナント設定で、トランザクション限り
+- `SET LOCAL hnsw.iterative_scan` で、絞り込み後に件数が足りなければ走査を続ける
+- `max_scan_tuples` は無限に走査しないための上限。上げるほど遅くなる可能性がある
 
-反復スキャンにも `max_scan_tuples` の上限があります。巨大なテーブルの中の極小テナントは、上限までたどっても見つからない可能性が残ります。
+## 手順2：小さいテナントは別扱いにする
 
-一般に、テナントの行数が少なければ、インデックスを使わず全行の距離を計算するほうが結果も正確です。しきい値の2,000は仮の値で、実データで測って決めます。
+iterative scanにも上限があります。上限に達すれば、そこで打ち切られます。条件に合う行が極端に少ないテナントでは、ほとんどの走査が無駄になります。
 
-```python:search_hybrid.py
-SMALL_TENANT_ROWS = 2000  # 仮の値。実測で調整する
+READMEは、絞り込む値が少数なら部分インデックス、多数ならパーティションを検討するよう案内しています。テナント数が多いSaaSでは、部分インデックスを全テナント分は作りにくいでしょう。私なら次の方針にします。
 
+- 大きいテナント：HNSW＋iterative scan
+- 小さいテナント：btreeの `tenant_id` で行を絞って、正確な距離計算（全件）
+- 特大の顧客：パーティションや別DBを検討
 
-def search_auto(conn, tenant, roles, vec, k=5):
-    with conn.transaction():
-        conn.execute("SELECT set_config('app.tenant_id', %s, true)", (str(tenant),))
-        n = conn.execute(
-            "SELECT count(*) FROM chunks WHERE tenant_id = %s", (tenant,)
-        ).fetchone()[0]
-        if n <= SMALL_TENANT_ROWS:
-            # HNSWの順序付き走査を使わせず、テナント分を厳密に並べ替える
-            conn.execute("SET LOCAL enable_indexscan = off")
-        else:
-            conn.execute("SET LOCAL hnsw.iterative_scan = strict_order")
-        cur = conn.execute(
-            SQL,
-            {"tenant": tenant, "roles": list(roles), "vec": vec_literal(vec), "k": k},
-        )
-        cols = [d.name for d in cur.description]
-        return [dict(zip(cols, r)) for r in cur.fetchall()]
-```
+「小さい」の閾値は、データ量とレイテンシを自分の環境で測って決めます。数字を先に決め打ちしないでください。
 
-`count(*)` は毎回走るため、大規模な環境ではテナント別の行数を別テーブルに持つほうが現実的です。ここでは説明を優先しました。
+## 手順3：件数を固定するテストを書く
 
-## 動作の確認
+この問題は、動いているように見えるのが厄介です。エラーは出ず、ただ結果が少ないだけです。だから件数をテストにします。
 
-件数を固定するテストを書きます。大きなテナントと小さなテナントを同じテーブルに入れ、小さな側で必ず指定件数（ここでは10件）が返ることを確認します。
-
-```python:test_recall.py
+```python:test_recall_count.py
 import uuid
-import random
-
-BIG, SMALL = uuid.uuid4(), uuid.uuid4()
-
-
-def rand_vec(d=1536):
-    return [random.random() for _ in range(d)]
+import pytest
+from search import search_chunks
 
 
-def test_small_tenant_gets_k_rows(db):
-    for _ in range(20000):
-        db.insert_chunk(BIG, ["employee"], "big", rand_vec())
-    for i in range(30):
-        db.insert_chunk(SMALL, ["employee"], f"small{i}", rand_vec())
-    db.create_hnsw_index()
+@pytest.mark.parametrize("rows_per_tenant", [20, 200])
+def test_returns_k_rows_for_every_tenant(db, embed, rows_per_tenant):
+    # 他テナントを大量に入れて、絞り込みが厳しい状況を作る
+    noise = [uuid.uuid4() for _ in range(30)]
+    target = uuid.uuid4()
+    for t in noise:
+        db.bulk_insert(t, n=1000)          # 投入ヘルパーは別途用意する
+    db.bulk_insert(target, n=rows_per_tenant)
 
-    rows = search_auto(db.conn, SMALL, ("employee",), rand_vec(), k=10)
+    rows = search_chunks(db.conn, target, embed("就業規則"), k=10)
+
     assert len(rows) == 10
-    assert all(r["tenant_id"] == SMALL for r in rows)
+    assert all(r[1] == target for r in rows)
 ```
 
-`insert_chunk` と `create_hnsw_index` は自前のヘルパーを想定しています。このテストは、`search` の反復スキャンの設定を外した版でも流し、差を見ておくと設定の効果を実感できます。
+ポイントは、ノイズ側を多く、対象テナントを少なくする点です。このテストではノイズが30テナント×1000行の30,000行で、対象は20行か200行です。対象の割合はこのテスト設計からの単純計算で、全体の約0.07%と約0.66%になり、どちらも1%未満です。ここまで絞り込みを厳しくすると、既定の設定では件数不足が起きやすいと考えられます。設定を外してこのテストが落ちることも、一度確認しておくとよいです。
 
-あわせて `EXPLAIN (ANALYZE)` で、小さなテナントでHNSWが使われていないことと、大きなテナントで使われていることを確認します。
+## 確認方法
+
+- `SET LOCAL` を外したときに、テストが落ちるか見る
+- `EXPLAIN (ANALYZE)` で、インデックスが使われているか確認する
+- 本番では、検索で返った件数が `k` 未満の割合をメトリクスにする
 
 ## 落とし穴
 
-- `SET`（LOCALなし）は接続に残る。プール環境ではテナントをまたいで影響するため、`SET LOCAL` を徹底する
-- 反復スキャンは走査量が増えるため遅くなりうる。p95のレイテンシも合わせて測る
-- `ef_search` を上げる手もあるが、全テナントに効くので、コストは全体で払うことになる
-- 件数が足りないときに他テナントで補わない。足りなければ足りないまま返し、RAG側は「資料なし」として扱う
+- `SET` を `LOCAL` なしで実行すると、プール内の接続に設定が残る
+- `relaxed_order` は距離順が保証されないため、アプリ側で再ソートが要る場合がある
+- 上限に達すると、件数が足りないまま返る。ゼロ件の扱いをアプリ側で決めておく
+- 件数不足を、他テナントや権限外の文書で補う実装は絶対にしない
 
 ## まとめ
 
-- HNSWでは絞り込みが走査後に効くため、小さなテナントで件数が欠けることがある
-- 0.8.0以降の反復スキャンを `SET LOCAL` で有効にする
-- 極小テナントは完全一致検索に切り替える案を、実測を前提に検討する
-- 「テナントが小さくても指定件数が返る」テストをCIに入れて、設定の退行を防ぐ
+- 近似インデックスは絞り込みが後付けなので、テナント条件で件数が減る
+- pgvector 0.8.0以降は、iterative scanで走査を続けられる
+- 設定は `SET LOCAL` で、トランザクション内に閉じる
+- 小さいテナントは正確検索に逃がす案を持つ
+- 件数を固定するテストで、静かな劣化を検知する
 
-私なら、まず件数テストを置いてから設定を変えます。数字で再現できれば、検索品質の議論が感覚論にならずに済むからです。
+私が関わったマルチテナントのRAG開発でも、権限と回答品質の両立が課題でした。分離の安全性と検索の再現率は別の問題なので、別々にテストするのが私の考えです。

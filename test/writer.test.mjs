@@ -391,6 +391,7 @@ test("the portfolio prompt introduces the site or system itself, with the author
   assert.match(designGroundTruth(design), /the author made it/);
   assert.match(designGroundTruth(design), /closing paragraph after the last --- is the author's standard notice/);
   assert.match(designGroundTruth(design), /not statistics from outside/);
+  assert.match(designGroundTruth(design), /a heart for favourites/);
   assert.match(system, /never list the steps of screens you can't see/);
   assert.match(system, /don't say or suggest what this one was built with/);
   const fix = revisePrompt({ author: authorContext(profile), config, title: "t", body: "b", problems: ["p"], today: "t", platform: "note", design });

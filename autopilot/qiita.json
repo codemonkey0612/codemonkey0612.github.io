@@ -1015,5 +1015,25 @@
       "web_search_requests": 3
     },
     "cost_usd": 0.28
+  },
+  {
+    "date": "2026-12-29 09:00",
+    "zenn": "off-zenn/inherited-system-handover-checklist.md",
+    "written_at": "2026-12-26T23:39:55.644Z",
+    "title": "引き継ぎ前のWebシステムを標準ライブラリだけで棚卸しするPython監査スクリプト",
+    "file": "qiita/inherited-system-handover-checklist.md",
+    "status": "failed",
+    "problems": [
+      "fact-check (computed, contradicted): 「Python標準ライブラリだけで書いた約70行の監査スクリプト」 — 掲載コードは空行を含めて約75行、空行を除くと約65行で、約70行は概ね妥当です。ただし数えた行数で多少前後します。 Fix: 「約70行」のままで問題ありませんが、気になるなら「70行前後」とします。"
+    ],
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 28,
+      "output_tokens": 10663,
+      "cache_read_input_tokens": 31543,
+      "cache_creation_input_tokens": 81070,
+      "web_search_requests": 1
+    },
+    "cost_usd": 0.33
   }
 ]

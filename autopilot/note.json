@@ -1069,5 +1069,24 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.27
+  },
+  {
+    "date": "2026-12-29 09:00",
+    "zenn": "off-zenn/inherited-system-handover-checklist.md",
+    "written_at": "2026-12-26T23:39:55.644Z",
+    "portfolio": "775311",
+    "title": "写真と余白で建築の静けさを伝える、設計事務所のWebサイトを作りました",
+    "file": "note-src/inherited-system-handover-checklist.md",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 16,
+      "output_tokens": 5483,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 46296,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.17
   }
 ]

@@ -1567,5 +1567,26 @@
       "web_search_requests": 19
     },
     "cost_usd": 0.49
+  },
+  {
+    "date": "2026-12-29 09:00",
+    "pillar": "sme",
+    "written_at": "2026-12-26T23:39:55.644Z",
+    "zenn": false,
+    "slug": "inherited-system-handover-checklist",
+    "title": "前任者がいなくなったシステムを引き継ぐ前に、発注先へ確認したい5つのこと",
+    "service": "quality",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "file": "off-zenn/inherited-system-handover-checklist.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 34,
+      "output_tokens": 11293,
+      "cache_read_input_tokens": 95092,
+      "cache_creation_input_tokens": 75642,
+      "web_search_requests": 4
+    },
+    "cost_usd": 0.36
   }
 ]

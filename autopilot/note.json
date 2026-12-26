@@ -1010,5 +1010,45 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.23
+  },
+  {
+    "date": "2026-12-27 09:00",
+    "zenn": "off-zenn/multitenant-rag-tenant-isolation-test.md",
+    "written_at": "2026-12-26T15:52:50.418Z",
+    "portfolio": "775309",
+    "title": "写真を見ながらそのまま買える、アウトドアブランドのECサイトを作りました",
+    "file": "note-src/multitenant-rag-tenant-isolation-test.md",
+    "status": "failed",
+    "problems": [
+      "fact-check (self_claim, unsupported): 「ハートはお気に入り用の操作を想定しています。」 — 画面にはハートのボタンが見えるだけです。お気に入り機能として設計したという意図や機能は、画面にもプロフィールにも示されていません。 Fix: 「ハートはお気に入り用の操作として使えると考えます」など、一般的な説明にしてください。"
+    ],
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 24,
+      "output_tokens": 7546,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 72128,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.26
+  },
+  {
+    "date": "2026-12-28 09:00",
+    "zenn": "off-zenn/ipa-exam-reform-hiring-developers.md",
+    "written_at": "2026-12-26T15:52:50.418Z",
+    "portfolio": "775309",
+    "title": "写真を見ながらそのまま買える、アウトドアブランドのECサイトを作りました",
+    "file": "note-src/ipa-exam-reform-hiring-developers.md",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 16,
+      "output_tokens": 4910,
+      "cache_read_input_tokens": 3798,
+      "cache_creation_input_tokens": 42131,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.16
   }
 ]

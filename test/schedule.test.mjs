@@ -215,6 +215,23 @@ test("note_version: the note article the writer prepared goes to note in place o
   assert.deepEqual([copy.data.title, copy.data.hashtags], ["今日の記事", ["生成AI", "ai", "rag"]], "a failed note version: the Zenn copy, as before");
 });
 
+test("noteVersionOnly (note_portfolio): a morning whose site post failed or wasn't written gets no note post, not the copy with a package cover", () => {
+  const failed = `---\ntitle: サイト紹介\nzenn: off-zenn/day-1.md\nportfolio: "775309"\nstatus: failed\n---\n\n本文。\n`;
+  const dir = repo({ "off-zenn/day-1.md": zenn("今日の記事", { at: "2026-12-26 09:00" }), "off-zenn/day-0.md": zenn("昨日の記事", { at: "2026-12-25 09:00" }), "note-src/day-1.md": failed });
+  let chosen = 0;
+  const run = (now) => crosspost({ root: dir, profile, now: jst(now), qiita: false, note: true, noteTime: "12:00", cover: () => (chosen++, "covers/mascot-40.jpg"), noteVersionOnly: true });
+  const today = Object.fromEntries(run("2026-12-26T12:00").map((r) => [r.slug, r.action]));
+  assert.deepEqual(today, { "day-0": "unchanged", "day-1": "skipped" }, "today's is reported once; an earlier morning stays quiet");
+  assert.equal(fs.existsSync(path.join(dir, "notes/day-1.md")), false);
+  assert.equal(fs.existsSync(path.join(dir, "notes/day-0.md")), false, "no version at all: nothing either");
+  assert.equal(chosen, 0, "no package cover is picked");
+  assert.deepEqual(run("2026-12-27T12:00").map((r) => r.action), ["unchanged", "unchanged"], "the day after, still nothing");
+
+  // Without it (note_portfolio off), the copy as before.
+  crosspost({ root: dir, profile, now: jst("2026-12-26T12:00"), qiita: false, note: true, noteTime: "12:00", cover: () => "covers/mascot-40.jpg" });
+  assert.equal(matter(fs.readFileSync(path.join(dir, "notes/day-1.md"), "utf8")).data.cover, "covers/mascot-40.jpg");
+});
+
 test("a note post about one of your designs gets the design's cover, its picture and #デザイン first", () => {
   const version = `---\ntitle: 予約したくなる歯科サイトのデザイン\nhashtags:\n  - デザイン\n  - Webデザイン\nzenn: off-zenn/day-1.md\nportfolio: "775315"\ncover: covers/portfolio/775315.jpg\npublished_at: "2026-12-22 09:00"\n---\n\n歯医者の予約の話です。\n\n![歯科医院](portfolio/775315.jpg)\n\n本文。\n`;
   const dir = repo({ "off-zenn/day-1.md": zenn("今日の記事", { at: "2026-12-22 09:00" }), "note-src/day-1.md": version, "notes/covers/portfolio/775315.jpg": "jpeg" });

@@ -87,13 +87,19 @@ export function withBigHashtag(tags, text) {
   return [big, ...list].slice(0, 5);
 }
 
-function noteCopy(a, { root, base, topics, cover }) {
+function noteCopy(a, { root, base, topics, cover, versionOnly = false, now = new Date() }) {
   const out = path.join(root, "notes", `${a.slug}.md`);
   const old = existing(out, a.slug);
   if (old === "theirs") return ["skipped", "a note post you wrote with the same name already exists"];
   if (old?.data.url) return ["unchanged"]; // already public on note: edit notes/<slug>.md itself
   // The note version the writer prepared (note-src/<slug>.md), if it passed its checks.
   const version = noteVersionOf(root, a.slug);
+  // `versionOnly` (note_portfolio): no site post that morning (it failed its checks or wasn't
+  // written) means no note post, not the article's copy with a package cover (the user, 12-27).
+  if (!version && versionOnly) {
+    const today = a.at && jstDay(a.at) === jstDay(now);
+    return today ? ["skipped", "no note post this morning: its note version (note-src/) failed its checks or isn't written"] : ["unchanged"];
+  }
   const tags = version && Array.isArray(version.data.hashtags) && version.data.hashtags.length ? version.data.hashtags : topics;
   const title = version ? version.data.title : a.data.title;
   // Keep what note-draft.mjs wrote back (note_id, note_key, note_hash).
@@ -120,9 +126,10 @@ function noteCopy(a, { root, base, topics, cover }) {
 /**
  * Writes or refreshes the Qiita copy (and, with `note`, the note copy) of every due article,
  * on Zenn (articles/) or not (off-zenn/). `cover({ title, topics })` returns the note header
- * image for a new note copy, as a path relative to notes/ (or null for none).
+ * image for a new note copy, as a path relative to notes/ (or null for none). With
+ * `noteVersionOnly`, a morning goes to note only as its note version (note-src/<slug>.md).
  */
-export function crosspost({ root = ROOT, profile, now = new Date(), qiita = true, note = false, cover = null, noteTime = "09:00" }) {
+export function crosspost({ root = ROOT, profile, now = new Date(), qiita = true, note = false, cover = null, noteTime = "09:00", noteVersionOnly = false }) {
   const base = imageBase(profile);
   const results = [];
   // autopilot.yml `note_time`: note gets the morning's article at this time (Japan time) that day.
@@ -136,7 +143,7 @@ export function crosspost({ root = ROOT, profile, now = new Date(), qiita = true
       continue;
     }
     if (qiita) record("qiita", "public", qiitaCopy(a, { root, base, topics, profile }));
-    if (note && noteDue(a)) record("note", "notes", noteCopy(a, { root, base, topics, cover }));
+    if (note && noteDue(a)) record("note", "notes", noteCopy(a, { root, base, topics, cover, versionOnly: noteVersionOnly, now }));
   }
   return results;
 }
@@ -171,6 +178,8 @@ if (fileURLToPath(import.meta.url) === path.resolve(process.argv[1] ?? "")) {
     qiita: (settings.qiita ?? "auto") === "auto", // `manual` publishes only what you prepared in public/
     note: noteMode !== "off",
     noteTime: /^[0-2]\d:[0-5]\d$/.test(String(settings.note_time ?? "")) ? String(settings.note_time) : "09:00",
+    // A post about one of your sites or systems, or nothing: never the article's copy.
+    noteVersionOnly: settings.note_version === true && settings.note_portfolio === true,
     cover: ({ title, topics }) => {
       const pick = chooseCover(covers, { title, topics, used });
       if (!pick) return null;

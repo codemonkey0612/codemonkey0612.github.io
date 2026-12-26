@@ -819,7 +819,8 @@ export const readQiitaHistory = (root) => (fs.existsSync(QIITA_HISTORY(root)) ? 
  */
 export const VERSION_TRIES = 2;
 // A post about one of your sites or systems gets a third try, on the next one if the first
-// failed twice: when all fail, note gets the article's copy with a package cover (12-26).
+// failed twice. When all fail, note gets no post that morning (crosspost.mjs): on 12-26 it got
+// the article's copy with a package cover, and the user would rather have nothing (12-27).
 export const PORTFOLIO_TRIES = 3;
 function needsVersion(root, slug, { posted, dir, history, tries: max = VERSION_TRIES }) {
   if (fs.existsSync(path.join(root, posted, `${slug}.md`))) return false; // already on the site
@@ -974,7 +975,7 @@ async function checkNoteVersion({ root, file, zenn, profile, steps, textlint, de
  * two rounds of fixes as the Zenn article, plus a different title and limited shared text. A
  * passing one gets published_at (the Zenn article's morning) and crosspost.mjs puts it on note
  * then, in place of the Zenn copy; a failing one is kept with status: failed, and note gets the
- * Zenn copy as before.
+ * Zenn copy as before (with note_portfolio: nothing that morning).
  */
 export async function noteCompanions({ root, profile, config, now = new Date(), steps, textlint = textlintErrors, log = () => {}, only = null }) {
   const author = authorContext(profile);
@@ -1041,7 +1042,7 @@ export async function noteCompanions({ root, profile, config, now = new Date(), 
       // The design's picture goes in only now: the writer, the checks and the fixes see it attached.
       if (design) body = placeDesign(body, design);
       if (result.problems.length) {
-        const note = `<!-- autopilot: not used on note (it gets the Zenn copy), these checks still failed:\n${result.problems.map((p) => `- ${p.replace(/--/g, "‐‐")}`).join("\n")}\n-->`;
+        const note = `<!-- autopilot: not used on note (${config.note_portfolio ? "no note post that morning" : "it gets the Zenn copy"}), these checks still failed:\n${result.problems.map((p) => `- ${p.replace(/--/g, "‐‐")}`).join("\n")}\n-->`;
         writeFile(file, { ...frontMatter, status: "failed" }, `${note}\n\n${body}`);
         Object.assign(entry, { status: "failed", problems: result.problems });
       } else {

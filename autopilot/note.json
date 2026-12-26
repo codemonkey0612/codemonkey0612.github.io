@@ -931,7 +931,7 @@
     "portfolio": "775309",
     "title": "写真を見ながらそのまま買える、アウトドアブランドECサイトを作りました",
     "file": "note-src/excel-manual-entry-first-step-2027.md",
-    "status": "failed",
+    "status": "failed (checker bug, fixed 2026-12-27)",
     "problems": [
       "fact-check (self_claim, unsupported): 「Shopify・MakeShopなどのECサイト構築についても、ご相談内容に応じて対応できるかどうかをお答えします。」 — プロフィールにはShopifyやMakeShopの実績や資格が記載されていません。相談の上で可否を答えるという表現にとどめており、実績を主張してはいません。ただし、このサイト自体の技術やプラットフォームは不明です。 Fix: このサイトがShopifyなどで作られたと読めないよう、「私ならご相談内容に応じて対応可否をお答えします」程度に留めてください。"
     ],
@@ -952,7 +952,7 @@
     "portfolio": "775309",
     "title": "写真を見ながらそのまま買える、アウトドアブランドのECサイトを作りました",
     "file": "note-src/multitenant-rag-tenant-isolation-test.md",
-    "status": "failed",
+    "status": "failed (checker bug, fixed 2026-12-27)",
     "problems": [
       "fact-check (self_claim, unsupported): 「→ [ECサイト構築について](https://shanaiai.com/services/shopify/)」 — リンク先名がshopifyで、NOKKAがShopifyで作られたと読まれるおそれがあります。画面や題名は使用技術を示していません。 Fix: NOKKAの使用技術と誤解されないよう、一般的なEC構築サービスの案内であることを明記するか、リンク名を変えてください。"
     ],
@@ -973,7 +973,7 @@
     "portfolio": "775310",
     "title": "旬の桃が定期便で届く。果物ECサイト「季節の箱」を作りました",
     "file": "note-src/excel-manual-entry-first-step-2027.md",
-    "status": "failed",
+    "status": "failed (checker bug, fixed 2026-12-27)",
     "problems": [
       "fact-check (self_claim, unsupported): 「4. 内容を確認して、カートへ進む」 — 最初の画面にはカートのアイコンと「定期便を選ぶ」ボタンはありますが、ボタン押下後の遷移(内容確認の画面やカートへの流れ)は画面に示されていません。 Fix: 「ボタンを押した後は、内容を確認してカートへ進む流れになると想定します」のように、想定として書き直してください。"
     ],
@@ -994,7 +994,7 @@
     "portfolio": "775310",
     "title": "旬の桃が定期便で届く。果物ECサイト「季節の箱」を作りました",
     "file": "note-src/multitenant-rag-tenant-isolation-test.md",
-    "status": "failed",
+    "status": "failed (checker bug, fixed 2026-12-27)",
     "problems": [
       "fact-check (statistic, supported): 「山梨の桃便り（全3回）：約2kg（6〜8玉）×全3回、¥12,800（税込・送料込）。「人気 No.1」の印つき」 — 画面の表示と一致します。",
       "fact-check (statistic, supported): 「福島の桃便り（全4回）：約2kg（6〜8玉）×全4回、¥16,800（税込・送料込）」 — 画面の表示と一致します。",

@@ -20,6 +20,7 @@ import {
   qiitaCompanions,
   readHistory,
   readNoteHistory,
+  revisePrompt,
   spentToday,
   Topic,
   topicPrompt,
@@ -314,6 +315,7 @@ const portfolioSteps = (checks) => {
       ...steps,
       writePortfolioNote: async (ctx) => (seen.push(["write", ctx.design.id, ctx.images.map((i) => [i.type, String(i.data)]), ctx.worksUrl]), { value: { title: "予約したくなる歯科サイトのデザイン", hashtags: ["デザイン", "Webデザイン"], body: PORTFOLIO_BODY }, usage }),
       factcheck: async (article, p, extra = {}) => (seen.push(["factcheck", extra.groundTruth ?? null, (extra.images ?? []).length]), steps.factcheck(article, p)),
+      reviseArticle: async (ctx) => (seen.push(["revise", ctx.design?.id ?? null, (ctx.images ?? []).length]), steps.reviseArticle(ctx)),
     },
   };
 };
@@ -340,7 +342,7 @@ test("note_portfolio: each morning's note post features the next design, with it
   assert.equal(matter(fs.readFileSync(path.join(dir, "note-src/second-morning.md"), "utf8")).data.cover, "covers/portfolio/2.jpg");
 });
 
-test("note_portfolio: a design that fails twice is skipped; when all are featured, the usual note version", async () => {
+test("note_portfolio: a design that fails twice is skipped (the morning gets a third try, on the next one); when all are featured, the usual note version", async () => {
   const dir = repo({ "site/designs.yml": DESIGNS, ...designFiles(), "off-zenn/a-morning.md": zennWithClosing("2026-12-22 09:00") });
   const cfg = { ...config, note_portfolio: true };
   const { steps: failing } = portfolioSteps([report([wrong])]);
@@ -349,11 +351,13 @@ test("note_portfolio: a design that fails twice is skipped; when all are feature
   assert.equal(matter(fs.readFileSync(path.join(dir, "note-src/a-morning.md"), "utf8")).data.status, "failed");
   const [again] = await noteCompanions({ root: dir, profile, config: cfg, now: jst("2026-12-21T20:00"), steps: failing, textlint: () => [] });
   assert.deepEqual([again.status, again.portfolio], ["failed", "1"], "a failed design is tried again");
-  // Design 1 has now failed twice: the next morning gets design 2.
+  // Design 1 has now failed twice: the same morning's third try is on design 2, the next morning gets design 3.
   fs.writeFileSync(path.join(dir, "off-zenn/b-morning.md"), zennWithClosing("2026-12-23 09:00"));
-  const { steps } = portfolioSteps([report()]);
-  const [next] = await noteCompanions({ root: dir, profile, config: cfg, now: jst("2026-12-21T21:00"), steps, textlint: () => [] });
-  assert.deepEqual([next.status, next.portfolio, next.zenn], ["scheduled", "2", "off-zenn/b-morning.md"]);
+  const { steps, seen } = portfolioSteps([report([wrong]), report()]);
+  const next = await noteCompanions({ root: dir, profile, config: cfg, now: jst("2026-12-21T21:00"), steps, textlint: () => [] });
+  assert.deepEqual(next.map((r) => [r.status, r.portfolio, r.zenn]), [["scheduled", "2", "off-zenn/a-morning.md"], ["scheduled", "3", "off-zenn/b-morning.md"]]);
+  assert.ok(seen.some((x) => x[0] === "revise" && x[1] === "2" && x[2] === 1), "the fix round sees the screen too");
+  assert.deepEqual(await noteCompanions({ root: dir, profile, config: cfg, now: jst("2026-12-21T22:00"), steps, textlint: () => [] }), [], "both done");
 
   // A morning whose usual note article failed twice before note_portfolio began still gets a design.
   const before = repo({ "site/designs.yml": DESIGNS, ...designFiles(), "off-zenn/d-morning.md": zennWithClosing("2026-12-23 09:00") });
@@ -385,6 +389,13 @@ test("the portfolio prompt introduces the site or system itself, with the author
   assert.match(portfolioNotePrompt({ author: authorContext(profile), config, design: { ...design, group: "app" }, service, contactUrl: "c", worksUrl: "w", today: "t" }).system, /the author made this system/);
   assert.match(designGroundTruth(design), /予約カレンダーを置きました/);
   assert.match(designGroundTruth(design), /the author made it/);
+  assert.match(designGroundTruth(design), /closing paragraph after the last --- is the author's standard notice/);
+  assert.match(designGroundTruth(design), /not statistics from outside/);
+  assert.match(system, /never list the steps of screens you can't see/);
+  assert.match(system, /don't say or suggest what this one was built with/);
+  const fix = revisePrompt({ author: authorContext(profile), config, title: "t", body: "b", problems: ["p"], today: "t", platform: "note", design });
+  assert.match(fix.user, /its first screen is attached above/);
+  assert.doesNotMatch(revisePrompt({ author: authorContext(profile), config, title: "t", body: "b", problems: ["p"], today: "t" }).user, /first screen/);
 });
 
 // ---------- Zenn every few days, note and Qiita every morning ----------

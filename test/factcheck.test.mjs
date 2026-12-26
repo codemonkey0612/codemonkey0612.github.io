@@ -191,6 +191,17 @@ test("the fact-check sees every field of a case the writer may use", () => {
   for (const v of ["5名", "課題", "定期実行バッチ、再試行処理", "約80%"]) assert.ok(msg.includes(v), v);
 });
 
+test("the fact-check knows the author's services (the closing paragraph names one) and any extra ground truth", () => {
+  const msg = buildUserMessage({
+    article: { platform: "note", data: { title: "t" }, content: "本文" },
+    profile: { name: "n", persona: "私", services: [{ id: "shopify", name: "Shopify・MakeShop ECサイト構築", summary: "s" }] },
+    today: "2026-12-27",
+    groundTruth: "GROUND TRUTH",
+  });
+  assert.ok(msg.includes("Shopify・MakeShop ECサイト構築"));
+  assert.ok(msg.indexOf("GROUND TRUTH") < msg.indexOf("<article>"));
+});
+
 test("severity: a number the article computes itself needs no source, but must be right", () => {
   const computed = { ...finding, claim_type: "computed", source_in_article: false };
   assert.equal(severity({ ...computed, verdict: "supported" }), "ok");

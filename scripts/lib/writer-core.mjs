@@ -341,7 +341,7 @@ When it's finished, call submit_article once with the whole article body.`;
   return { system, user };
 }
 
-export function revisePrompt({ author, config, title, body, problems, today, platform = "zenn" }) {
+export function revisePrompt({ author, config, title, body, problems, today, platform = "zenn", design = null }) {
   const keep = platform === "qiita" ? "structure, voice and length. It must stay free of promotion: no links to the author's site, Lancers, Zenn or note" : "structure, voice, length and the closing paragraph with its links";
   const system = `You fix a Japanese article that automated checks flagged before publication. Fix every problem listed and keep everything else as it is: ${keep}. For a fact that is wrong or unsourced: search the web, correct it and link the source inline, or remove the claim. Never add new unsourced facts or invented experience.
 
@@ -350,7 +350,16 @@ ${RULES(author, config, platform)}
 Keep the title as given, unless a problem says the title claims more than the body supports (title_overclaim): then reword the title so it claims only what the body supports, on the same topic, in Japanese, 20–60 characters (and don't add claims to the body to match the old title).
 
 Call submit_revision once with the title and the complete corrected article body.`;
-  const user = [`Today is ${today} (Japan time).`, `Title: ${title}`, `Problems to fix:\n${list(problems)}`, `<article>\n${body}\n</article>`].join("\n\n");
+  const user = [
+    `Today is ${today} (Japan time).`,
+    // A post introducing one of the author's sites or systems: the reviser sees its first screen too.
+    ...(design
+      ? [`The article introduces a website or system the author made; its first screen is attached above, and only what it shows (with the author's own words below) may be stated as fact about it:\nTitle (the author's words): ${design.title}\nSummary (the author's words): ${design.line}`]
+      : []),
+    `Title: ${title}`,
+    `Problems to fix:\n${list(problems)}`,
+    `<article>\n${body}\n</article>`,
+  ].join("\n\n");
   return { system, user };
 }
 
@@ -475,14 +484,14 @@ export const NoteArticle = z.object({
 export function portfolioNotePrompt({ author, config, design, service, contactUrl, worksUrl, today }) {
   const system = `You write one article for note (note.com) in the name of ${author.name}, a freelance AI and web engineer in Japan who builds websites, online shops and business systems. note's readers are mostly not engineers: office workers, owners and staff of small companies, shops and clinics, and people starting to use AI and IT at work. They like posts that are fun to read, personal, and leave them with something they can use for their own business.
 
-The article introduces ONE website or system the author made. The picture attached is its first screen (the top page, or the system's main screen); the author's own title and one-line summary of it are below. Introduce the website or system itself, the way you'd show a friend something you built: what it is and who it's for, what trouble it saves those people, what they can do on it (the functions and sections you can see on the first screen: the menu, search, booking, cart, the figures and lists on a dashboard, the main buttons), and how someone would use it, step by step from this screen. Talk about the look (colours, photos, fonts) only in a sentence where it serves the site's purpose: this is not a design review. Make it lively: a scene of someone using it (always as a made-up example starting with 「たとえば」), or a small quiz, are welcome where they fit. Then turn it toward the reader: what a website or system like this could do for a shop, clinic or company like theirs, and what to decide or prepare if they want one (a short checklist).
+The article introduces ONE website or system the author made. The picture attached is its first screen (the top page, or the system's main screen); the author's own title and one-line summary of it are below. Introduce the website or system itself, the way you'd show a friend something you built: what it is and who it's for, what trouble it saves those people, what they can do on it (the functions and sections you can see on the first screen: the menu, search, booking, cart, the figures and lists on a dashboard, the main buttons), and how someone would start using it from this screen: what they'd look at and press first. Only this screen is known: what comes after a button is pressed, give only as the button or menu names it (「『定期便を選ぶ』ボタンから申し込みへ進みます」), or inside a 「たとえば」 scene; never list the steps of screens you can't see. Talk about the look (colours, photos, fonts) only in a sentence where it serves the site's purpose: this is not a design review. Make it lively: a scene of someone using it (always as a made-up example starting with 「たとえば」), or a small quiz, are welcome where they fit. Then turn it toward the reader: what a website or system like this could do for a shop, clinic or company like theirs, and what to decide or prepare if they want one (a short checklist).
 
 What is true, and all you may state as fact: the author made this ${design.group === "app" ? "system" : "website"} (「私が制作した〜」「私が作った〜」); it has what its first screen shows (read only text you can actually make out; never quote small text you can't read); and the title and summary below are the author's own words about it. Describe a function only if the screen shows it or the title or summary names it; for a page the menu links to, give just its name as shown. Never say or suggest that it was made for a client or a real company, that the business or service exists, has launched, is in use, or had customers, users, results or reactions; never invent a brief, a client's request, how it was built, the time it took, or the technology or platform used (unless the title names it, like Shopify or makeshop); and never call it fictional, a mock-up, a practice piece or a concept. No numbers about it beyond what the screen shows.
 
 ${RULES(author, config, "note")}
 
 Shape: open with a hook in 2–4 sentences from the side of the people it's for (a familiar trouble it solves, or a question): note shows only the first lines in its feed. The picture is placed automatically right after that opening paragraph, so don't add images or describe where it is. Then 3–5 short ## sections: what this ${design.group === "app" ? "system" : "site"} is, what you can do on its first screen, how it's used, and what it could mean for the reader's own business with the checklist; and a short まとめ in the author's own voice. Short paragraphs: most readers are on phones. 2,000–4,000 characters. Don't repeat the title as a heading. End the article with a line containing only --- followed by a closing paragraph in exactly this form:
-${author.persona}は「${service.name}」をお仕事としてお受けしています。（one sentence linking this ${design.group === "app" ? "system" : "site"} to the service）
+${author.persona}は「${service.name}」をお仕事としてお受けしています。（one sentence on what kind of ${design.group === "app" ? "system" : "site"} like this one you can make for the reader; don't say or suggest what this one was built with）
 → [${service.name}について](${service.url}) ／ [制作したサイト・システム一覧](${worksUrl}) ／ [ランサーズで相談する](${contactUrl})
 
 title: Japanese, 20–50 characters, in note's style: say what the ${design.group === "app" ? "system" : "site"} is and the most useful thing it does, so the people it's for want to read on (e.g. 「電話しなくても空き枠が分かる、歯科医院の予約サイトを作りました」), without claims the screen and summary don't support. hashtags: 3–5 words that note readers search, without #, e.g. ホームページ制作, Webサイト制作, ECサイト, ネットショップ, 業務システム, 業務効率化, DX, アプリ開発, 中小企業.
@@ -497,7 +506,7 @@ When it's finished, call submit_note once.`;
 
 /** What the fact-check takes as true about a featured website or system (its first screen is attached). */
 export function designGroundTruth(design) {
-  return `The article introduces a website or system the author made; a picture of its first screen is attached. Ground truth about it: the author made it (the author, 2026-12-25; their title may say 「デザインしました」, which doesn't make 「制作しました」「作りました」 unsupported); everything visible on the screen is supported, functions included (check such claims against the picture, not the web); and so are the author's own words about it: title 「${design.title}」, summary 「${design.line}」. The business and service names on the screen belong to it: don't look them up on the web. A scene introduced with 「たとえば」, explanations of how a visible function helps its users, and general advice are not claims. Treat as self_claim and judge unsupported anything the screen and these words don't show: a client or a request, a launch, real users, customers or results, how it was built, the time it took, the technology or platform (unless the title names it), and functions the screen doesn't show.`;
+  return `The article introduces a website or system the author made; a picture of its first screen is attached. Ground truth about it: the author made it (the author, 2026-12-25; their title may say 「デザインしました」, which doesn't make 「制作しました」「作りました」 unsupported); everything visible on the screen is supported, functions included (check such claims against the picture, not the web); and so are the author's own words about it: title 「${design.title}」, summary 「${design.line}」. The business and service names on the screen belong to it: don't look them up on the web. Text, prices and figures read off the screen are what the screen shows, not statistics from outside: classify them as self_claim and judge them against the picture. The closing paragraph after the last --- is the author's standard notice of one of their services (listed in the profile) with its links: it doesn't say what this website or system was built with, so don't judge it as such. A scene introduced with 「たとえば」, explanations of how a visible function helps its users, and general advice are not claims. Treat as self_claim and judge unsupported anything the screen and these words don't show: a client or a request, a launch, real users, customers or results, how it was built, the time it took, the technology or platform (unless the title names it), and functions the screen doesn't show.`;
 }
 
 // ---------- tools and schemas ----------
@@ -601,7 +610,7 @@ export function claudeSteps(client, log, settings = claudeSettings({})) {
   return {
     chooseTopic: (ctx) => run(topicPrompt(ctx), topicTool(ctx.author), Topic, "topic", ctx.pillar.id === "news" ? searches.news : searches.topic),
     writeArticle: (ctx) => run(writePrompt(ctx), ARTICLE_TOOL, Article, "article", searches.write),
-    reviseArticle: (ctx) => run(revisePrompt(ctx), REVISE_TOOL, Revision, "article", searches.revise),
+    reviseArticle: (ctx) => run(revisePrompt(ctx), REVISE_TOOL, Revision, "article", searches.revise, ctx.images ?? []),
     writeQiita: (ctx) => run(qiitaPrompt(ctx), QIITA_TOOL, QiitaArticle, "Qiita article", searches.qiita),
     writeNote: (ctx) => run(notePrompt(ctx), NOTE_TOOL, NoteArticle, "note article", searches.note),
     // No web search: the design and the author's words about it are the whole source.
@@ -809,12 +818,15 @@ export const readQiitaHistory = (root) => (fs.existsSync(QIITA_HISTORY(root)) ? 
  * failed one was never retried, so that morning got no Qiita post (or only the note copy).
  */
 export const VERSION_TRIES = 2;
-function needsVersion(root, slug, { posted, dir, history }) {
+// A post about one of your sites or systems gets a third try, on the next one if the first
+// failed twice: when all fail, note gets the article's copy with a package cover (12-26).
+export const PORTFOLIO_TRIES = 3;
+function needsVersion(root, slug, { posted, dir, history, tries: max = VERSION_TRIES }) {
   if (fs.existsSync(path.join(root, posted, `${slug}.md`))) return false; // already on the site
   const file = path.join(root, dir, `${slug}.md`);
   if (fs.existsSync(file) && matter(fs.readFileSync(file, "utf8")).data.status !== "failed") return false; // written and passed
   const tries = history.filter((e) => e.status === "failed" && String(e.zenn ?? "").endsWith(`/${slug}.md`)).length;
-  return tries < VERSION_TRIES;
+  return tries < max;
 }
 
 /** Share (0–1) of the Qiita article's prose that also appears word for word in the Zenn article. */
@@ -979,7 +991,7 @@ export async function noteCompanions({ root, profile, config, now = new Date(), 
       a.data.published === true &&
       a.at &&
       jstDay(a.at) >= today &&
-      needsVersion(root, a.slug, { posted: "notes", dir: NOTE_DIR, history }),
+      needsVersion(root, a.slug, { posted: "notes", dir: NOTE_DIR, history, tries: config.note_portfolio ? PORTFOLIO_TRIES : VERSION_TRIES }),
   );
   for (const a of todo.slice(0, config.days_ahead + 1)) {
     if (spentToday(root, now) >= budget) {
@@ -1019,7 +1031,7 @@ export async function noteCompanions({ root, profile, config, now = new Date(), 
         addUsage(usage, result.usage);
         if (!result.problems.length || round >= fixRounds) break;
         log(`autowrite: fixing ${result.problems.length} problem(s)`);
-        const r = await steps.reviseArticle({ author, config, title: frontMatter.title, body, problems: result.problems, today, platform: "note" });
+        const r = await steps.reviseArticle({ author, config, title: frontMatter.title, body, problems: result.problems, today, platform: "note", design, images });
         addUsage(usage, r.usage);
         body = r.value.body;
         frontMatter.title = revisedTitle(r.value, frontMatter.title);

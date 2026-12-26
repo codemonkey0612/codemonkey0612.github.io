@@ -79,6 +79,8 @@ export function buildUserMessage({ article, profile, today, groundTruth }) {
     ...(profile.facts ?? {}),
     ...(profile.lancers && { lancers: profile.lancers }),
     ...(profile.certifications && { certifications: profile.certifications }),
+    // What the author offers (each article's closing paragraph names one of these).
+    ...(profile.services && { services: profile.services.map(({ name, summary }) => ({ name, summary })) }),
     ...(profile.cases && {
       // Every field the writer may use: a claim it took from the case must be checkable here.
       cases: profile.cases.map(({ title, period, team, role, challenge, actions, result, stack }) => ({ title, period, team, role, challenge, actions, result, stack })),

@@ -1050,5 +1050,24 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.16
+  },
+  {
+    "date": "2026-12-27 09:00",
+    "zenn": "off-zenn/multitenant-rag-tenant-isolation-test.md",
+    "written_at": "2026-12-26T15:58:21.371Z",
+    "portfolio": "775310",
+    "title": "旬の桃が届く楽しみを伝える、果物の定期便ECサイト「季節の箱」を作りました",
+    "file": "note-src/multitenant-rag-tenant-isolation-test.md",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 24,
+      "output_tokens": 8483,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 72166,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.27
   }
 ]

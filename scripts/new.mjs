@@ -6,8 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import YAML from "yaml";
-import { loadProfile, PLATFORM_DIRS, rel, ROOT, todosFor } from "./lib/common.mjs";
+import { frontMatterYaml, loadProfile, PLATFORM_DIRS, rel, ROOT, todosFor } from "./lib/common.mjs";
 import { nextFreeSlot } from "./lib/schedule.mjs";
 
 const { values, positionals } = parseArgs({
@@ -69,7 +68,7 @@ const body = fs
   .replaceAll("{{SERVICE_URL}}", service?.url ?? "TODO")
   .replaceAll("{{CONTACT_URL}}", profile.contact_url ?? "TODO");
 
-fs.writeFileSync(file, `---\n${YAML.stringify(frontMatter)}---\n\n${body}`);
+fs.writeFileSync(file, `---\n${frontMatterYaml(frontMatter)}---\n\n${body}`);
 console.log(`created ${rel(file)} (draft)`);
 const goLive = { zenn: `set published: true (it goes live on Zenn and Qiita at ${frontMatter.published_at ?? ""})`, qiita: "set ignorePublish: false", note: "set status: ready" }[platform];
 console.log(`when it's ready: ${goLive}, then npm run check -- ${rel(file)}`);

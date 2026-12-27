@@ -7,7 +7,7 @@ tags:
   - OAuth
   - 生成AI
 private: false
-updated_at: 2026-12-21T09:00:18+09:00
+updated_at: '2026-12-21T09:00:18+09:00'
 id: 8f1d8c557c82f3d95e82
 organization_url_name: null
 slide: false

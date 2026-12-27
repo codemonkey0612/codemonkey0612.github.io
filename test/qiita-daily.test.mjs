@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import matter from "gray-matter";
+import qiitaCheck from "@qiita/qiita-cli/dist/lib/check-frontmatter-type.js";
 import { pauseQiita, prepareQiita, PAUSED } from "../scripts/qiita-daily.mjs";
 import { MAX_OVERLAP, overlap, QiitaArticle, qiitaCompanions, qiitaPrompt, readQiitaHistory, authorContext } from "../scripts/lib/writer-core.mjs";
 import { validateArticle } from "../scripts/lib/validate-core.mjs";
@@ -178,7 +179,9 @@ test("a title already on Qiita is adopted, not posted again; a promotional link 
   const remote = { id: "abc123", title: "pandasで重複を検出する", created_at: "2026-11-10T09:00:00+09:00", updated_at: "2026-11-10T09:00:00+09:00" };
   const r = await prepareQiita({ root: dir, profile, api: api({ mine: [remote] }), now: jst("2026-11-11T09:00") });
   assert.equal(r.action, "adopted");
-  assert.equal(matter(fs.readFileSync(path.join(dir, "public/day-one-article.md"), "utf8")).data.id, "abc123");
+  const { data } = matter(fs.readFileSync(path.join(dir, "public/day-one-article.md"), "utf8"));
+  assert.deepEqual([data.id, data.updated_at], ["abc123", "2026-11-10T09:00:00+09:00"], "updated_at stays text, not a date");
+  assert.deepEqual(qiitaCheck.checkFrontmatterType({ ...data, secret: data.private, updatedAt: data.updated_at, organizationUrlName: null }), [], "qiita-cli accepts it");
 
   const dir2 = repo({ "qiita/day-one-article.md": draft("2026-11-11 09:00", { body: `${QIITA_BODY}\n[相談](https://www.lancers.jp/profile/navi_work)\n` }) });
   const bad = await prepareQiita({ root: dir2, profile, api: api(), now: jst("2026-11-11T09:00") });
@@ -186,6 +189,20 @@ test("a title already on Qiita is adopted, not posted again; a promotional link 
   assert.match(bad.reason, /must not link/);
   assert.equal(matter(fs.readFileSync(path.join(dir2, "qiita/day-one-article.md"), "utf8")).data.status, "failed");
   assert.ok(!fs.existsSync(path.join(dir2, "public/day-one-article.md")));
+});
+
+test("a post qiita-cli already wrote as public/<id>.md is renamed to the article, not written twice", async () => {
+  // 2026-12-18 to 12-25: the run that posted couldn't push, the next one wrote the post as public/<id>.md,
+  // and days later the article was adopted into a second file with the same id.
+  const byId = "---\ntitle: pandasで重複を検出する\ntags:\n  - Python\nprivate: false\nupdated_at: '2026-11-11T09:00:16+09:00'\nid: c4bf120117734caae1b8\norganization_url_name: null\nslide: false\nignorePublish: false\n---\n本文\n";
+  const dir = repo({ "qiita/day-one-article.md": draft("2026-11-11 09:00"), "public/c4bf120117734caae1b8.md": byId });
+  const remote = { id: "c4bf120117734caae1b8", title: "pandasで重複を検出する", created_at: "2026-11-11T09:00:16+09:00", updated_at: "2026-11-11T09:00:16+09:00" };
+  const qiita = api({ items: { [remote.id]: { id: remote.id, private: false } }, mine: [remote] });
+  const r = await prepareQiita({ root: dir, profile, api: qiita, now: jst("2026-11-13T09:05") });
+  assert.deepEqual([r.action, path.basename(r.file)], ["adopted", "day-one-article.md"]);
+  assert.deepEqual(fs.readdirSync(path.join(dir, "public")), ["day-one-article.md"], "one file per post");
+  assert.equal(fs.readFileSync(path.join(dir, "public/day-one-article.md"), "utf8"), byId, "qiita-cli's copy, unchanged");
+  assert.equal((await prepareQiita({ root: dir, profile, api: qiita, now: jst("2026-11-14T09:05") })).action, "nothing", "not adopted again");
 });
 
 test("when Qiita hides a post, daily posting pauses until qiita/PAUSED is deleted", async () => {

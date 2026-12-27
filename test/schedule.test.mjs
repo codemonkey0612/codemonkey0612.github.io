@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import matter from "gray-matter";
+import qiitaCheck from "@qiita/qiita-cli/dist/lib/check-frontmatter-type.js";
 import { crosspost, msUntil, withBigHashtag, withoutCta } from "../scripts/crosspost.mjs";
 import { holdUnsent } from "../scripts/qiita-hold.mjs";
 import { listArticles } from "../scripts/lib/site-core.mjs";
@@ -132,6 +133,8 @@ test("the daily job copies only the articles that are due to Qiita, keeps Qiita'
   assert.equal(crosspost({ root: dir, profile, now }).find((r) => r.slug === "live-article-01").action, "updated");
   const updated = matter(fs.readFileSync(copy, "utf8"));
   assert.equal(updated.data.id, "abc123");
+  assert.equal(updated.data.updated_at, "2026-11-10T09:01:00+09:00", "still text, not a date (Qiita refused the posts on 2026-12-27)");
+  assert.deepEqual(qiitaCheck.checkFrontmatterType({ ...updated.data, secret: updated.data.private, updatedAt: updated.data.updated_at, organizationUrlName: null }), [], "qiita-cli accepts it");
   assert.match(updated.content, /本文を直しました/);
 });
 

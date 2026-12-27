@@ -102,14 +102,15 @@ jobs:
         run: echo "::notice::QIITA_TOKEN secret is not set, so Qiita publishing was skipped."
 
       # A Qiita failure doesn't stop the note post below; the last step fails the run afterwards.
+      # qiita-cli from package.json, not increments/qiita-cli/actions/publish: that action pushes
+      # without pulling first, so when anything else had pushed during the wait for 09:00 its push
+      # was refused and the posted article's file was lost (2026-12-18 to 12-25); the next run then
+      # wrote the post again as public/<id>.md. "Commit post records" below pushes the result.
       - name: Publish to Qiita
         id: qiita
         if: env.QIITA_TOKEN != '' && steps.settings.outputs.qiita != 'off' && steps.qiita_validate.outcome == 'success'
         continue-on-error: true
-        uses: increments/qiita-cli/actions/publish@v1
-        with:
-          qiita-token: ${{ secrets.QIITA_TOKEN }}
-          root: "."
+        run: npx --no-install qiita publish --all --root .
 
       # If Qiita refused a new article, mark it ignorePublish so the next runs don't send it again
       # (repeated attempts from a new account look like spam). Set it back to false to retry.

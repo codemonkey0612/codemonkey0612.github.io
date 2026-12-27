@@ -9,6 +9,7 @@ import matter from "gray-matter";
 import YAML from "yaml";
 import { z } from "zod";
 import { addUsage, costUsd, emptyUsage, PRICES, runSubmitTask } from "./claude-run.mjs";
+import { frontMatterYaml } from "./common.mjs";
 import { factcheck, severity } from "./factcheck-core.mjs";
 import { designCover, designImage, designService, GROUPS, nextDesign, placeDesign } from "./portfolio.mjs";
 import { careerYears } from "./site-core.mjs";
@@ -636,7 +637,7 @@ export function textlintErrors(root, file) {
 
 function writeFile(file, frontMatter, body) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, `---\n${YAML.stringify(frontMatter)}---\n\n${body.trim()}\n`);
+  fs.writeFileSync(file, `---\n${frontMatterYaml(frontMatter)}---\n\n${body.trim()}\n`);
 }
 
 // A slug already used anywhere (Zenn, its Qiita and note posts, the prepared versions, or an

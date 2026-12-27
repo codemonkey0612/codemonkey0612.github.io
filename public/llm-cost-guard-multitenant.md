@@ -6,7 +6,7 @@ tags:
   - OpenAI
   - LLM
 private: false
-updated_at: 2026-12-20T09:00:17+09:00
+updated_at: '2026-12-20T09:00:17+09:00'
 id: fb03a1bb528ec8771d3d
 organization_url_name: null
 slide: false

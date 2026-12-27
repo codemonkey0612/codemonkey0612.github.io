@@ -101,3 +101,11 @@ export function resolveFiles(args) {
 }
 
 export const rel = (f) => path.relative(ROOT, f);
+
+/**
+ * Front matter as YAML that YAML 1.1 readers take back unchanged. gray-matter, qiita-cli and Zenn
+ * read front matter as YAML 1.1, where an unquoted 2026-12-18T09:00:16+09:00 is a date (and yes,
+ * on, 1:30 aren't text either); the yaml package writes YAML 1.2 and leaves those unquoted. Qiita
+ * refused every post on 2026-12-27 for it ("updated_atは文字列で入力してください").
+ */
+export const frontMatterYaml = (data) => YAML.stringify(data, { version: "1.1" });

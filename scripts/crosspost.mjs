@@ -17,7 +17,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
 import YAML from "yaml";
-import { loadProfile, rel, ROOT, siteUrls } from "./lib/common.mjs";
+import { frontMatterYaml, loadProfile, rel, ROOT, siteUrls } from "./lib/common.mjs";
 import { chooseCover, coverPath, coverUsage, loadCovers } from "./lib/note-covers.mjs";
 import { anchors, imageBase, isLive, jstDay, noteVersionOf, OFF_ZENN_DIR, publishedAt, zennToNote, zennToQiita } from "./lib/schedule.mjs";
 
@@ -28,7 +28,7 @@ const MARK = (slug, dir = "articles") =>
 const isOurs = (content, slug) => [MARK(slug), MARK(slug, OFF_ZENN_DIR)].some((m) => content.includes(m));
 const write = (file, fm, body) => {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, `---\n${YAML.stringify(fm)}---\n${body.endsWith("\n") ? body : `${body}\n`}`);
+  fs.writeFileSync(file, `---\n${frontMatterYaml(fm)}---\n${body.endsWith("\n") ? body : `${body}\n`}`);
 };
 /** Reads an existing copy; null if there's none, or "theirs" if it's a post you wrote yourself. */
 function existing(file, slug) {

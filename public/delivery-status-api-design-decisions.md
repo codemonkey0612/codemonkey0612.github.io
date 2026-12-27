@@ -4,9 +4,9 @@ tags:
   - PostgreSQL
   - SQL
   - Node.js
-  - データベース設計
+  - データべース設計
 private: false
-updated_at: 2026-12-18T09:00:16+09:00
+updated_at: '2026-12-18T09:00:16+09:00'
 id: c4bf120117734caae1b8
 organization_url_name: null
 slide: false

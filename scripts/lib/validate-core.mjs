@@ -57,6 +57,17 @@ function checkQiita({ data }, out) {
       if (typeof t !== "string" || !t.trim() || /\s/.test(t)) out.error(`tag ${JSON.stringify(t)} must be a non-empty word`);
   if (typeof data.private !== "boolean") out.error("private must be true or false");
   if (typeof data.ignorePublish !== "boolean") out.error("ignorePublish must be true or false");
+  // qiita-cli refuses anything but text here, and reads an unquoted 2026-12-18T09:00:16+09:00 as a date.
+  for (const k of ["updated_at", "id"])
+    if (data[k] != null && typeof data[k] !== "string")
+      out.error(`${k} must be text in quotes (${k}: '${data[k] instanceof Date ? data[k].toISOString() : data[k]}'): qiita-cli refuses anything else`);
+}
+
+/** Qiita ids that more than one file in public/ claims: [{ id, files }]. Each post must have one file. */
+export function duplicateQiitaIds(articles) {
+  const byId = new Map();
+  for (const a of articles) if (a.platform === "qiita" && a.data?.id) byId.set(String(a.data.id), [...(byId.get(String(a.data.id)) ?? []), a.file]);
+  return [...byId].filter(([, files]) => files.length > 1).map(([id, files]) => ({ id, files }));
 }
 
 function checkNote({ data }, out) {

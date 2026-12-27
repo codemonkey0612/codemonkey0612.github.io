@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { test } from "node:test";
 import { ROOT } from "../scripts/lib/common.mjs";
-import { validateArticle } from "../scripts/lib/validate-core.mjs";
+import { duplicateQiitaIds, validateArticle } from "../scripts/lib/validate-core.mjs";
 
 const profile = {
   site_url: "https://me.example",
@@ -112,4 +112,15 @@ test("links to an earlier address of the site (site_aliases) still count as your
   const oldLink = "\n\n→ [サービス](https://old.example.github.io/services/ai/)";
   assert.deepEqual(validateArticle(note({}, `本文${oldLink}`), moved).errors, []);
   assert.match(validateArticle(qiita({}, `本文${oldLink}`), moved).errors.join(), /must not link to your site/);
+});
+
+test("Qiita: updated_at and id must be text, and each post has one file (2026-12-27)", () => {
+  const qiita = (data, file = "public/a.md") => ({ file, platform: "qiita", data: { title: "T", tags: ["Python"], private: false, ignorePublish: false, ...data }, content: "本文", raw: "" });
+  // An unquoted updated_at is read as a date, which qiita-cli refuses.
+  const unquoted = validateArticle(qiita({ updated_at: new Date("2026-12-18T00:00:16Z"), id: "c4bf120117734caae1b8" }), profile);
+  assert.ok(unquoted.errors.some((e) => /updated_at must be text in quotes/.test(e)), unquoted.errors.join("; "));
+  assert.ok(!validateArticle(qiita({ updated_at: "2026-12-18T09:00:16+09:00", id: "c4bf120117734caae1b8" }), profile).errors.some((e) => /updated_at|^id /.test(e)));
+  assert.ok(!validateArticle(qiita({ updated_at: "", id: null }), profile).errors.some((e) => /updated_at|^id /.test(e)), "an unsent article");
+  const dup = duplicateQiitaIds([qiita({ id: "x1" }, "public/x1.md"), qiita({ id: "x1" }, "public/slug.md"), qiita({ id: "y2" }, "public/y.md"), qiita({ id: null }, "public/new.md")]);
+  assert.deepEqual(dup, [{ id: "x1", files: ["public/x1.md", "public/slug.md"] }]);
 });

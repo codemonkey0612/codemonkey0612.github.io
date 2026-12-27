@@ -7,7 +7,7 @@ tags:
   - TypeScript
   - Node.js
 private: false
-updated_at: 2026-12-24T09:00:16+09:00
+updated_at: '2026-12-24T09:00:16+09:00'
 id: f995edf82e768685b3f0
 organization_url_name: null
 slide: false

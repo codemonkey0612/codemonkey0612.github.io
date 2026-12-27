@@ -15,7 +15,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
 import YAML from "yaml";
-import { loadProfile, rel, ROOT } from "./lib/common.mjs";
+import { frontMatterYaml, loadProfile, rel, ROOT } from "./lib/common.mjs";
 import { jstDay, publishedAt } from "./lib/schedule.mjs";
 import { validateArticle } from "./lib/validate-core.mjs";
 import { setFrontMatter } from "./note-draft.mjs";
@@ -104,6 +104,14 @@ export async function prepareQiita({ root = ROOT, profile, api, now = new Date()
   if (!d) return { action: "nothing" };
   const target = path.join(root, "public", `${d.slug}.md`);
   const remote = mine.find((i) => i.title === d.data.title) ?? null;
+  // Already on Qiita and already in public/ under another name (qiita-cli writes public/<id>.md for a
+  // post it finds no file for, e.g. when the run that posted it couldn't push): give that file the
+  // article's name instead of writing a second one with the same id.
+  const copy = remote && read(path.join(root, "public")).find((a) => a.data.id === remote.id);
+  if (copy) {
+    fs.renameSync(copy.file, target);
+    return { action: "adopted", file: rel(target), title: String(copy.data.title) };
+  }
   const fm = frontMatter(String(d.data.title), d.data.tags, remote);
   const check = validateArticle({ file: target, platform: "qiita", data: fm, content: d.content, raw: "" }, profile);
   if (check.errors.length) {
@@ -111,7 +119,7 @@ export async function prepareQiita({ root = ROOT, profile, api, now = new Date()
     return { action: "failed", file: rel(d.file), reason: check.errors.join("; ") };
   }
   fs.mkdirSync(path.dirname(target), { recursive: true });
-  fs.writeFileSync(target, `---\n${YAML.stringify(fm)}---\n${d.content.replace(/^\n+/, "")}`);
+  fs.writeFileSync(target, `---\n${frontMatterYaml(fm)}---\n${d.content.replace(/^\n+/, "")}`);
   return { action: remote ? "adopted" : "prepared", file: rel(target), title: fm.title };
 }
 

@@ -3,11 +3,11 @@ title: pandasとSQLiteで複数Excelの二重集計を防ぐ取り込み設計�
 tags:
   - Python
   - pandas
-  - openpyxl
+  - Openpyxl
   - SQLite
   - Excel
 private: false
-updated_at: 2026-12-19T09:00:17+09:00
+updated_at: '2026-12-19T09:00:17+09:00'
 id: 11df1f80ea044f936ae4
 organization_url_name: null
 slide: false

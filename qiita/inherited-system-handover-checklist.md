@@ -1,145 +1,152 @@
 ---
-title: 引き継ぎ前のWebシステムを標準ライブラリだけで棚卸しするPython監査スクリプト
+title: 引き継いだ古いサーバーの現状を読み取り専用で棚卸しするPythonスクリプト
 tags:
   - Python
-  - セキュリティ
-  - TLS
   - PHP
+  - WordPress
+  - セキュリティ
   - 運用
 private: false
 ignorePublish: true
 zenn: off-zenn/inherited-system-handover-checklist.md
-status: failed
+published_at: 2026-12-29 09:00
 ---
 
-<!-- autopilot: not posted to Qiita, these checks still failed:
-- fact-check (computed, contradicted): 「Python標準ライブラリだけで書いた約70行の監査スクリプト」 — 掲載コードは空行を含めて約75行、空行を除くと約65行で、約70行は概ね妥当です。ただし数えた行数で多少前後します。 Fix: 「約70行」のままで問題ありませんが、気になるなら「70行前後」とします。
--->
+前任者のいないサーバーを渡されると、最初に「何が動いているのか」を調べる作業が発生します。手作業だと抜け漏れが出るので、PHP、OS、WordPressの状態を読み取り専用で集めて、サポート期限切れを自動で判定するスクリプトを作りました。本番に何も書き込まないので、引き継ぎ直後でも安心して実行できます。
 
-担当者が去ったWebシステムを引き継ぐとき、最初に「証明書はいつ切れるか」「どのバージョンで動いているか」を外から確認したくなります。この記事では、Python標準ライブラリだけで書いた約70行の監査スクリプトを紹介します。サーバーに入れなくても、期限切れの芽を一覧にできます。
+## 前提
 
-## 想定する環境
+- Python 3.9以上（標準ライブラリのみ）
+- 対象サーバーにSSHでログインできる
+- WordPressを調べる場合はWP-CLIが入っている（なければその項目は飛ばす）
+- PHPの期限は自分で`eol.json`に書く
 
-- Python 3.9以上（外部ライブラリは不要）
-- 対象は公開されているHTTPSのサイト
-- 自分が管理を任されたドメインだけに実行する
-
-外部から見える情報だけを使うので、ログイン情報がなくても動きます。その代わり、見えない情報（OSの版、DBの状態、バックアップ）は分かりません。この限界は最後に触れます。
-
-## 何を確認するか
-
-- TLS証明書の残り日数
-- 名前解決（A/AAAAレコード）の結果
-- レスポンスヘッダーのServerとX-Powered-By
-- ヘッダーから読めたPHPの版と、手元の期限表との照合
-
-期限表は自分で用意します。サポート期限は変わるので、スクリプトに埋め込まず、公式のサポート一覧を見て`eol.json`に書く方式にしました。
-
-## 実装
+期限の値は、スクリプトに埋め込まずファイルに分けます。理由は、期限が年ごとに変わるからです。値は[PHP公式のサポート対象バージョン一覧](https://www.php.net/supported-versions.php)で確認して書き写します。
 
 ```json:eol.json
 {
   "php": {
-    "8.2": "YYYY-MM-DD"
+    "8.2": "2026-12-31"
   }
 }
 ```
 
-日付は公式の一覧で確認した値に置き換えます。日付として読めない値は「未確認」と表示します。
+ここに書いた日付は、上記ページの8.2系のセキュリティ修正期限です。載っていないバージョンは「不明」として扱い、自分で調べ直す対象にします。古い系統を一覧に足す場合も同じ公式ページで確認してください。
+
+## スクリプト
 
 ```python:audit.py
-import datetime as dt
+import argparse
+import datetime
 import json
-import socket
-import ssl
+import re
+import subprocess
 import sys
-import urllib.request
 
 
-def tls_days_left(host, port=443):
-    ctx = ssl.create_default_context()
-    with socket.create_connection((host, port), timeout=10) as s:
-        with ctx.wrap_socket(s, server_hostname=host) as t:
-            cert = t.getpeercert()
-    exp = dt.datetime.fromtimestamp(
-        ssl.cert_time_to_seconds(cert["notAfter"]), dt.timezone.utc
-    )
-    return (exp - dt.datetime.now(dt.timezone.utc)).days
-
-
-def addresses(host):
-    infos = socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP)
-    return sorted({i[4][0] for i in infos})
-
-
-def head(host):
-    req = urllib.request.Request(f"https://{host}/", method="HEAD")
+def run(cmd):
+    """コマンドを実行し、成功時のみ標準出力を返す。失敗は None。"""
     try:
-        with urllib.request.urlopen(req, timeout=10) as r:
-            return dict(r.headers)
-    except urllib.error.HTTPError as e:
-        return dict(e.headers)
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return None
+    return r.stdout.strip() if r.returncode == 0 else None
 
 
-def php_status(powered_by, eol):
-    if not powered_by.startswith("PHP/"):
-        return "PHPの記載なし"
-    branch = ".".join(powered_by[4:].split(".")[:2])
-    raw = eol.get("php", {}).get(branch)
+def os_name():
     try:
-        limit = dt.date.fromisoformat(raw)
-    except (TypeError, ValueError):
-        return f"PHP {branch}: 期限表に未記入（未確認）"
-    left = (limit - dt.date.today()).days
-    return f"PHP {branch}: 期限まで{left}日"
+        with open("/etc/os-release", encoding="utf-8") as f:
+            m = re.search(r'^PRETTY_NAME="?(.*?)"?$', f.read(), re.M)
+        return m.group(1) if m else None
+    except OSError:
+        return None
 
 
-def main(host, eol_path="eol.json"):
-    with open(eol_path, encoding="utf-8") as f:
-        eol = json.load(f)
-    h = head(host)
-    report = {
-        "host": host,
-        "tls_days_left": tls_days_left(host),
-        "addresses": addresses(host),
-        "server": h.get("Server", "-"),
-        "php": php_status(h.get("X-Powered-By", ""), eol),
-    }
+def check_php(eol_table, today):
+    ver = run(["php", "-r", "echo PHP_VERSION;"])
+    if ver is None:
+        return {"version": None, "status": "php未検出"}
+    series = ".".join(ver.split(".")[:2])
+    limit = eol_table.get("php", {}).get(series)
+    if limit is None:
+        return {"version": ver, "status": "期限不明(要確認)"}
+    expired = datetime.date.fromisoformat(limit) < today
+    return {"version": ver, "eol": limit,
+            "status": "期限切れ" if expired else "サポート内"}
+
+
+def check_wp(path):
+    core = run(["wp", "core", "version", "--path=" + path])
+    if core is None:
+        return None
+    raw = run(["wp", "plugin", "list", "--format=json", "--path=" + path])
+    plugins = json.loads(raw) if raw else []
+    pending = [p["name"] for p in plugins if p.get("update") == "available"]
+    return {"core": core, "plugins": len(plugins), "updates_pending": pending}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--eol", default="eol.json")
+    ap.add_argument("--wp-path")
+    args = ap.parse_args()
+
+    with open(args.eol, encoding="utf-8") as f:
+        eol_table = json.load(f)
+
+    today = datetime.date.today()
+    report = {"date": today.isoformat(), "os": os_name(),
+              "php": check_php(eol_table, today)}
+    if args.wp_path:
+        report["wordpress"] = check_wp(args.wp_path)
+
     print(json.dumps(report, ensure_ascii=False, indent=2))
+
+    bad = report["php"]["status"] != "サポート内"
+    wp = report.get("wordpress")
+    if wp and wp["updates_pending"]:
+        bad = True
+    sys.exit(1 if bad else 0)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main()
 ```
 
-### コードの要点
+## 各部分の役割
 
-- `tls_days_left`は証明書の`notAfter`を読み、残り日数を返す。検証に失敗すれば例外で落ちるので、それ自体が異常の合図になる
-- `head`はHEADリクエストだけを送る。404や403でもヘッダーは読みたいので`HTTPError`から取り出す
-- `php_status`は`X-Powered-By`の「PHP/8.2.x」から系統だけを抜き、期限表と照合する
+- `run`は例外を握りつぶして`None`を返す。コマンドが無いサーバーでも止まらない
+- `check_php`はバージョンを「8.2」のような系統にして、`eol.json`と突き合わせる
+- `check_wp`は`wp plugin list --format=json`の`update`欄を見て、更新待ちのプラグイン名を集める
+- 終了コードを0か1にしておくと、cronやCIにそのまま載せられる
 
-## 動作確認
+書き込み系のコマンド（`update`など）は一切呼んでいません。この点が一番大事だと私は考えています。調査の段階で状態を変えると、原因の切り分けができなくなるからです。
+
+## 実行と確認
 
 ```bash
-python audit.py example.com
+python3 audit.py --eol eol.json --wp-path /var/www/html
+echo $?
 ```
 
-出力はJSONです。`tls_days_left`が30を切っていたら、更新の担当と手段を最優先で調べます。複数ドメインはシェルのループで回し、結果をファイルに残します。
+JSONでOS名、PHPのバージョンと判定、WordPress本体のバージョン、更新待ちプラグインが出ます。確認のため、`eol.json`の日付をわざと昨日にして実行してみてください。判定が「期限切れ」になり、終了コードが1になれば動作しています。
 
 ## 落とし穴
 
-- `X-Powered-By`は設定で消せる。ヘッダーが空でも「PHPではない」とは言えない
-- ヘッダーの版は実態とずれる場合がある。パッケージ側で修正が反映された版は、版番号が古いままのことがある
-- CDNやプロキシの前段で証明書を確認している場合、実際のサーバーの証明書とは別物になる
-- 他人のサイトへの実行は避ける。許可のない相手へのアクセスはトラブルのもとになる
+- WP-CLIをrootで動かすと警告が出る。私ならWebサーバーの実行ユーザーで実行する
+- `php`コマンドラインのバージョンと、Webサーバーが使うPHPは別物のことがある。複数入っている環境では、Web側のバージョンも別途確かめる
+- Linuxディストリビューションによっては、系統の表記が同じでも修正が個別に提供されることがある。「期限切れ」はあくまで調査の入口の判定にする
+- WP-CLIが使えないサーバーは、管理画面で確認する
 
-## 私ならこうする
+## 本番での使い方
 
-この種の確認は、一度きりにせず定期実行にします。私なら週1回のcronかCIのスケジュール実行にして、残り日数が閾値を切ったら通知します。証明書は、止まるまで誰も気づかない代表例だからです。
+私なら、このスクリプトの出力をそのまま現状調査の最初の成果物にします。その後、直す、延命する、作り直すの順に判断します。現状を数値と一覧で把握してから設計に入るほうが、手戻りが少ないと考えています。
+
+更新する前には、必ずバックアップを取って、復元できることを確かめてください。
 
 ## まとめ
 
-- 外から見える情報だけでも、証明書とバージョンの危険信号は拾える
-- 期限表はコードに埋め込まず、公式で確認した値を別ファイルに置く
-- ヘッダー由来の情報は断定に使わず、サーバー内の確認の手がかりにする
-- 定期実行にして初めて、引き継ぎ後の事故予防になる
+- 読み取り専用のスクリプトなら、引き継ぎ直後でも安全に実行できる
+- 期限の値は`eol.json`に分け、公式ページを見て更新する
+- 終了コードを使えば、定期実行や通知にも広げられる
+- 判定は入口にすぎないので、最後は人が確認する

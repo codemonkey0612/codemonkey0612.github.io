@@ -2086,33 +2086,13 @@ p.center > .more {
 .acc-title {
   font-weight: 500;
 }
-.acc-meta {
-  flex: none;
-  font-size: 13px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-.acc > p,
-.acc > .dl {
+.acc > p {
   padding: 0 0 20px;
   margin: 0;
 }
 .faq .acc > p {
   padding-left: 36px;
   color: var(--muted);
-}
-.dl > div {
-  display: grid;
-  grid-template-columns: 6em minmax(0, 1fr);
-  gap: 12px;
-  padding: 8px 0;
-  font-size: 14px;
-}
-.dl dt {
-  color: var(--muted);
-}
-.dl dd {
-  margin: 0;
 }
 .acc-static {
   display: flex;

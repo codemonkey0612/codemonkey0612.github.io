@@ -120,15 +120,6 @@ export function buildKnowledge(site, { faq = [], root = process.cwd() } = {}) {
       w.price && `参考価格：${yen(w.price)}〜。`,
       String(w.body ?? "").replace(/【[^】]*】/g, ""),
     ].filter(Boolean));
-  // Team projects: on the service pages (no pages of their own since 2026-12-28).
-  for (const c of profile.cases ?? [])
-    add(`case-${c.id}`, `開発経験（お客さまの名前は非公開）：${c.title}`, `services/${services.find((s) => s.cases.some((x) => x.id === c.id))?.id ?? ""}/`.replace(/\/\/$/, "/"), [
-      `期間：${c.period}。チーム：${c.team}。担当：${c.role}。`,
-      `課題：${c.challenge}`,
-      `取り組み：${c.actions}`,
-      `成果：${c.result}`,
-      `使用技術：${c.stack.join("、")}。`,
-    ]);
   for (const t of profile.testimonials ?? [])
     if (t.comment) add(`review-${t.id}`, `お客さまの評価：${t.job}`, `reviews/#${t.id}`, [`${t.date}の評価（満足）。`, t.comment]);
 

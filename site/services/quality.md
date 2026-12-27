@@ -16,7 +16,6 @@ deliverables:
   - "再テストの結果"
 description: 既存システムの不具合調査・デバッグ・コードレビューと、Webサイト・システムのセキュリティ診断と対策を行います。前任者からの引き継ぎにも対応します。
 packages: [1351769, 1319677]
-cases: [auth-security]
 testimonials: [lancers-package-1319677-20261214, lancers-5440293, lancers-5355988, lancers-5380265]   # ids from profile.yml testimonials
 faq:
   - q: ドキュメントがないシステムでも調べられますか？

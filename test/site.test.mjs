@@ -96,11 +96,11 @@ test("only published articles with a public URL are listed, newest first", () =>
   assert.ok(!noZenn.some((a) => a.platform === "zenn"), "no Zenn links without a Zenn username");
 });
 
-test("a service page that references a missing case or package fails the build", () => {
+test("a service page that lists team projects or a missing package fails the build", () => {
   const base = { "site/packages.yml": '"1":\n  title: P\n  plans: []\n' };
   const profile = { site_url: "https://x.example/", services: [{ id: "a", name: "A" }], cases: [] };
   const bad = tmpRepo({ ...base, "site/services/a.md": "---\ncases: [nope]\n---\n" });
-  assert.throws(() => loadSite({ root: bad, profile, today }), /unknown case "nope"/);
+  assert.throws(() => loadSite({ root: bad, profile, today }), /"cases" is no longer shown on the site/);
   const badPkg = tmpRepo({ ...base, "site/services/a.md": "---\npackages: [2]\n---\n" });
   assert.throws(() => loadSite({ root: badPkg, profile, today }), /package 2/);
   const missing = tmpRepo(base);
@@ -385,24 +385,25 @@ test("the IndexNow key file is published at the site root, and only when profile
   assert.throws(() => renderSite(loadSite({ root: ROOT, profile: { ...profile, indexnow: "../x" }, today })), /indexnow/);
 });
 
-test("team projects: not on the works page and no pages of their own (2026-12-28); still on the service pages", () => {
+test("team projects: nowhere on the site since 2026-12-28 (kept in profile.yml for the article writer)", () => {
   const profile = loadProfile();
+  assert.ok(profile.cases.length, "profile.yml still has them for the writer");
   const site = loadSite({ root: ROOT, profile, today });
   const files = renderSite(site);
   const works = files["works/index.html"];
-  assert.doesNotMatch(works, /id="confidential"|Confidential Projects|名前を伏せた|チーム開発|チームでの開発プロジェクト/, "no team projects on the works page");
   assert.match(works, /id="nda"/, "the works page still says how confidentiality is kept");
-  assert.match(works, new RegExp(`<dt>ランサーズのポートフォリオ</dt><dd><b class="tale-count" data-to="${site.works.designs.length}">`), "the portfolio takes the team projects' place in the track record");
-  assert.match(files["index.html"], /<dt>チームでの開発プロジェクト<\/dt>/, "the home page's track record keeps them");
-  assert.doesNotMatch(files["sitemap.xml"], new RegExp(profile.cases.map((c) => `works/${c.id}/`).join("|")), "no case page in the sitemap");
+  for (const f of ["index.html", "works/index.html"])
+    assert.match(files[f], new RegExp(`<dt>ランサーズのポートフォリオ</dt><dd><b class="tale-count" data-to="${site.works.designs.length}">`), `${f}: the portfolio takes the team projects' place in the track record`);
+  for (const s of site.services) assert.equal(s.cases, undefined, `${s.id} lists no team projects`);
   const kb = buildKnowledge(site, { root: ROOT });
-  for (const c of profile.cases) {
-    const svc = site.services.find((s) => s.cases.some((x) => x.id === c.id));
-    assert.ok(svc, `${c.id} is on a service page`);
-    assert.ok(files[`services/${svc.id}/index.html`].includes(esc(c.result)), `${c.id} states its result on ${svc.id}`);
-    assert.equal(kb.find((d) => d.id === `case-${c.id}`)?.url, `services/${svc.id}/`, `the assistant cites ${svc.id} for ${c.id}`);
+  assert.ok(!kb.some((d) => d.id.startsWith("case-") || /開発経験|お客さまの名前を伏せた/.test(d.title + d.blocks.join(""))), "the assistant doesn't bring them up");
+  const ids = profile.cases.map((c) => c.id).join("|");
+  for (const [f, body] of Object.entries(files)) {
+    if (!/\.(html|xml|txt|json)$/.test(f)) continue;
+    assert.doesNotMatch(body, /チームでの開発プロジェクト|関連する開発経験|名前を伏せた案件|Confidential Projects|id="confidential"/, `${f} mentions the team projects`);
+    assert.doesNotMatch(body, new RegExp(`works/(?:${ids})/`), `${f} links to a removed case page`);
+    for (const c of profile.cases) assert.ok(!body.includes(c.title), `${f} shows ${c.id}`);
   }
-  for (const [f, html] of Object.entries(files)) if (f.endsWith(".html")) assert.doesNotMatch(html, new RegExp(`href="(?:\\.\\./)*works/(?:${profile.cases.map((c) => c.id).join("|")})/"`), `${f} links to a removed case page`);
 });
 
 test("live sites: each listed site has its screen and opens in a new tab; the counts add up", () => {

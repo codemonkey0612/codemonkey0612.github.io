@@ -17,7 +17,6 @@ deliverables:
   - "社内利用ルールの案"
 description: 生成AIをどの業務にどう使うかの整理から、ツール選定、PoC（検証）計画、導入ロードマップ、費用対効果の試算、運用ルールづくりまで支援します。2時間の技術相談からお受けします。
 packages: [1351667, 1319674]
-cases: [ai-saas, rag-docs]
 testimonials: [lancers-5338726]   # ids from profile.yml testimonials
 faq:
   - q: 相談した後、開発も依頼しないといけませんか？

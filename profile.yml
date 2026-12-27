@@ -91,7 +91,8 @@ certifications:
   - { name: "PHP技術者認定上級試験 合格", date: 2020-08 }
 
 # Past projects as published on Lancers (ビジネス経験): the 10 entries anyone can see
-# (logged out) on 2026-11-08. Client names stay anonymous.
+# (logged out) on 2026-11-08. Client names stay anonymous. Not shown on shanaiai.com since
+# 2026-12-28 (your request); kept here for the article writer.
 cases:
   - id: ai-saas
     title: 中堅IT企業向けAIエージェント・マルチテナントSaaS開発

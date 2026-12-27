@@ -434,20 +434,6 @@ function quoteCard(t, { full = false, cls = "", base = "" } = {}) {
       </figure>`;
 }
 
-function caseItem(c) {
-  return `<details class="acc" id="${esc(c.id)}">
-      <summary><span class="acc-meta">${esc(c.period)}</span><span class="acc-title">${esc(c.title)}</span></summary>
-      <dl class="dl">
-        <div><dt>体制</dt><dd>${esc(c.team)}</dd></div>
-        <div><dt>担当</dt><dd>${esc(c.role)}</dd></div>
-        <div><dt>課題</dt><dd>${esc(c.challenge)}</dd></div>
-        <div><dt>取り組み</dt><dd>${esc(c.actions)}</dd></div>
-        <div><dt>成果</dt><dd><strong>${esc(c.result)}</strong></dd></div>
-        <div><dt>技術</dt><dd>${chips(c.stack)}</dd></div>
-      </dl>
-    </details>`;
-}
-
 export const COMMON_FAQ = [
   { q: "秘密保持契約（NDA）は結べますか？", a: "はい、対応しています。ご相談の段階から、お預かりする情報は秘密として扱います。" },
   { q: "打ち合わせはできますか？", a: "はい。メッセージでのやり取りのほか、ビデオ通話での打ち合わせにも対応しています。" },
@@ -492,10 +478,11 @@ function flow(list) {
     </ol>`;
 }
 
-/** Track record: the Lancers record, other platforms and the team projects, side by side
- * (each figure as published; nothing is added up), the verifications and the industries. */
+/** Track record: the Lancers record, other platforms and the portfolio, side by side
+ * (each figure as published; nothing is added up), the verifications and the industries.
+ * The team projects (profile.yml cases) are not counted: off the site since 2026-12-28. */
 const INDUSTRY_SHORT = { "IT・通信・インターネット": "IT・通信", "コンサルティング・シンクタンク": "コンサルティング", "広告・イベント・プロモーション": "広告・プロモーション", "医療・医薬": "医療", "マスコミ・メディア": "メディア", "金融・保険": "金融・保険" };
-export function recordFacts(site, { cases = true } = {}) {
+export function recordFacts(site) {
   const { profile, years } = site;
   const l = profile.lancers ?? {};
   const n = (x) => Number(/(\d+)/.exec(String(x ?? ""))?.[1]) || null;
@@ -509,20 +496,17 @@ export function recordFacts(site, { cases = true } = {}) {
       ? { n: site.works.sites.length + site.works.showcase.length, u: "件", k: "制作に携わった公開中のサイト", note: site.works.showcaseGroups.map((g) => g.short).join("・") }
       : n(l.reply_rate_24h) && { n: n(l.reply_rate_24h), u: "%", k: "24時間以内の返信率", note: "ランサーズ" },
     ext && { n: +ext[1], u: "件", k: "他社サービスでの実績", note: `満足率${ext[2]}%` },
-    cases
-      ? (profile.cases ?? []).length && { n: profile.cases.length, u: "件", k: "チームでの開発プロジェクト", note: "お客さまの名前は非公開" }
-      : site.works.designs.length && { n: site.works.designs.length, u: "件", k: "ランサーズのポートフォリオ" },
+    site.works.designs.length && { n: site.works.designs.length, u: "件", k: "ランサーズのポートフォリオ" },
     n(l.repeat_clients) && { n: n(l.repeat_clients), u: "人", k: "リピートのお客さま" },
     n(l.completion_rate) && { n: n(l.completion_rate), u: "%", k: "ランサーズでの完了率" },
   ].filter(Boolean);
-  const fromCases = (cases ? profile.cases ?? [] : []).map((c) => /^(?:中堅)?(.+?)(?:企業|会社|事業者|メーカー)?向け/.exec(c.title)?.[1]).filter((x) => x && x !== "中堅" && !/^企業$/.test(x));
   const fromWorks = site.works.lancers.map((w) => INDUSTRY_SHORT[w.industry] ?? w.industry).filter(Boolean);
-  const industries = [...new Set([...fromWorks, ...fromCases].map((x) => (x === "IT" ? "IT・通信" : x)))];
+  const industries = [...new Set(fromWorks.map((x) => (x === "IT" ? "IT・通信" : x)))];
   const checks = [l.rank, ...(l.verified ?? []).map((v) => `${v}済み`)].filter(Boolean);
   return { stats, industries, checks };
 }
-function trackRecord(site, base, { id = "record-title", cls = "", cases = true } = {}) {
-  const { stats, industries, checks } = recordFacts(site, { cases });
+function trackRecord(site, base, { id = "record-title", cls = "" } = {}) {
+  const { stats, industries, checks } = recordFacts(site);
   const l = site.profile.lancers ?? {};
   return `<div class="rec${cls ? ` ${cls}` : ""}">
       <p class="eyebrow eyebrow-center" lang="en">Track Record</p>
@@ -884,7 +868,7 @@ ${
 ${ndaPromise(site, base)}
 <section class="strip strip-record strip-record-works" aria-labelledby="works-record-title">
   <div class="wrap strip-in">
-    ${trackRecord(site, base, { id: "works-record-title", cases: false })}
+    ${trackRecord(site, base, { id: "works-record-title" })}
   </div>
 </section>
 ${seam(site, base, "seam-next", ["deco-silk-wave", "deco-silk-a"], ["deco-gold-leaves", "deco-leaves-a"])}
@@ -1321,13 +1305,12 @@ ${
         : ""
     }
     ${
-      related.length || s.testimonials.some(reviewText) || s.cases.length
+      related.length || s.testimonials.some(reviewText)
         ? `<details class="pk-more svc-more">
-      <summary><span>このサービスの実績・お客さまの声・開発経験</span>${icon("arrow")}</summary>
+      <summary><span>このサービスの実績・お客さまの声</span>${icon("arrow")}</summary>
       <div class="svc-more-in">
         ${related.length ? `<h3 class="h3">このサービスの実績</h3><ul class="wgrid wgrid-3">${related.map((w) => workCard(site, w, base)).join("")}</ul>` : ""}
         ${s.testimonials.some(reviewText) ? `<h3 class="h3">お客さまの声</h3><div class="quotes">${s.testimonials.filter(reviewText).map((t) => quoteCard(t, { base })).join("")}</div>` : ""}
-        ${s.cases.length ? `<h3 class="h3">関連する開発経験</h3><p class="fine">企業のチームで担当してきたプロジェクトです（ランサーズのプロフィールの「ビジネス経験」と同じ内容です）。</p><div class="acc-list">${s.cases.map((c) => caseItem(c)).join("")}</div>` : ""}
       </div>
     </details>`
         : ""

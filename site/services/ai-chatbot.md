@@ -17,7 +17,6 @@ deliverables:
   - "運用の手順書"
 description: 社内マニュアル・FAQ・PDFをもとに答えるAIチャットボット（RAG）を開発します。参照元の表示、Web・LINEへの組み込み、会話履歴の管理まで対応します。
 packages: [1351686]
-cases: [rag-docs, ai-saas, knowledge-search]
 testimonials: [lancers-5409308]   # ids from profile.yml testimonials
 faq:
   - q: 社内の資料を使うと、情報が外に漏れませんか？

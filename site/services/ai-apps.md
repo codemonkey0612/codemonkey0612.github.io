@@ -16,7 +16,6 @@ deliverables:
   - "利用・運用の手順書"
 description: ChatGPTなどの生成AIを使った業務効率化アプリを開発します。単機能のAIツールから、RAGや複数のAPI連携を含む業務システムまで対応します。
 packages: [1351569]
-cases: [ai-saas, desktop-automation]
 testimonials: [lancers-5413213, lancers-5433081]   # ids from profile.yml testimonials
 faq:
   - q: ChatGPTの有料プランを使うのと、何が違いますか？

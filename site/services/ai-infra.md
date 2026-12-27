@@ -16,7 +16,6 @@ deliverables:
   - "運用・復旧の手順書"
 description: AWS・Azureでの生成AI基盤の構築と、サーバー・クラウド環境の構築・移行・運用を行います。認証、ログ管理、監視、Docker、CI/CDまで対応します。
 packages: [1351631, 1319683]
-cases: [ai-saas, auth-security, live-streaming]
 testimonials: [lancers-5417118]   # ids from profile.yml testimonials
 faq:
   - q: 今のサーバーを止めずに移行できますか？

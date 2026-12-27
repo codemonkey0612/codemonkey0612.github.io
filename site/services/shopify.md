@@ -16,7 +16,6 @@ deliverables:
   - "運営の手順書"
 description: Shopify・MakeShopでのECサイト構築・移行・改修を行います。決済・配送の設定、デザイン調整、SEO対策、購入までの導線の改善、外部APIやLINEとの連携による購入後の自動化に対応します。
 packages: [1351689]
-cases: [ec-inventory]
 faq:
   - q: MakeShopのショップにも対応できますか？
     a: はい。MakeShopでの新規構築、デザインのカスタマイズ（クリエイターモードでのHTML/CSS編集）、既存ショップの改修に対応します。ShopifyとMakeShopのどちらが合うかのご相談や、両者の間の移行もお手伝いします。

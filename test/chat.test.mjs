@@ -13,7 +13,8 @@ const kb = buildKnowledge(kbSite, { faq: commonFaq(kbSite), root: ROOT });
 
 test("the knowledge base holds what the site shows, and nothing it hides", () => {
   const ids = new Set(kb.map((d) => d.id));
-  for (const id of ["about", "record", "prices", "contact", "nda", "case-ai-saas", "svc-ai-chatbot"]) assert.ok(ids.has(id), id);
+  for (const id of ["about", "record", "prices", "contact", "nda", "designs", "svc-ai-chatbot"]) assert.ok(ids.has(id), id);
+  assert.ok(![...ids].some((id) => id.startsWith("case-")), "no team projects: off the site since 2026-12-28");
   for (const id of ["1319001", "1319015", "1319679", "1319682"]) assert.ok(!ids.has(`pkg-${id}`), `Lancers-only package ${id} stays out`);
   assert.ok(!JSON.stringify(kb).match(/@(gmail|yahoo|outlook|icloud)\./), "no mailbox address");
   for (const d of kb) for (const b of d.blocks) assert.ok(b.length <= 400, `${d.id}: a short citable block`);
@@ -26,7 +27,7 @@ test("retrieval finds the passage a question is about", () => {
   assert.ok(top("NDAは結べますか？").some((id) => id === "nda" || id === "faq" || id === "facts"), "NDA");
   assert.ok(top("RAGチャットボットの料金はいくら？").some((id) => id.startsWith("pkg-") || id.startsWith("svc-ai-chatbot")), "chatbot price");
   assert.ok(top("どんな資格を持っていますか").includes("certifications"), "certifications");
-  assert.ok(top("物流の配送管理システムの実績").includes("case-delivery-management"), "a confidential project");
+  assert.ok(top("Inkscapeの拡張機能を作った実績").includes("work-inkscape-svg"), "a Lancers case study");
   assert.equal(search(index, "zzqx").length, 0, "nothing for nonsense");
   assert.ok(search(index, "料金").length <= LIMITS.passages);
 });

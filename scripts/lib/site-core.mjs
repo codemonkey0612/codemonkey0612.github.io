@@ -150,7 +150,6 @@ export function loadSite({ root, profile, today = new Date() }) {
       return map.get(id);
     };
   };
-  const caseById = byId(profile.cases, "case");
   const testimonialById = byId(profile.testimonials, "testimonial");
   // Media paths in packages.yml and works.yml are relative to site/assets/; fail the build on a typo.
   const asset = (rel, where) => {
@@ -175,6 +174,8 @@ export function loadSite({ root, profile, today = new Date() }) {
     });
     const prices = pkgs.flatMap((p) => p.plans.map((x) => x.price)).filter(Number.isFinite);
     const sections = mdSections(content);
+    // The team projects (profile.yml cases) left the site on 2026-12-28; they stay in profile.yml for the article writer.
+    if (data.cases) throw new Error(`${rel}: "cases" is no longer shown on the site (removed 2026-12-28)`);
     return {
       ...s,
       no: String(i + 1).padStart(2, "0"),
@@ -194,7 +195,6 @@ export function loadSite({ root, profile, today = new Date() }) {
       packages: pkgs,
       cover: pkgs.find((p) => p.cover)?.cover ?? null,
       priceFrom: prices.length ? Math.min(...prices) : null,
-      cases: (data.cases ?? []).map((id) => caseById(id, rel)),
       testimonials: (data.testimonials ?? []).map((id) => testimonialById(id, rel)),
       faq: data.faq ?? [],
       html: marked.parse(content),

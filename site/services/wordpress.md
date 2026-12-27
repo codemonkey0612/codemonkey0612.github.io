@@ -16,7 +16,6 @@ deliverables:
   - "更新方法のマニュアル"
 description: WordPressでの企業サイト制作・リニューアル・サイト移行・保守運用から、HTML/CSSコーディングまで対応します。スマホ対応、SEO内部対策、表示速度の改善も行います。
 packages: [1319797, 1351723, 1351735, 1351762]
-cases: [wp-real-estate]
 testimonials: [lancers-5454515, lancers-5429398, lancers-5390007]   # ids from profile.yml testimonials
 faq:
   - q: 他の会社が作ったサイトでも対応できますか？

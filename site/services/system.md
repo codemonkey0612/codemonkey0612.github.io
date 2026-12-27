@@ -16,7 +16,6 @@ deliverables:
   - "操作マニュアル"
 description: 予約・マッチング・管理画面などのWebシステム、iOS/Androidアプリ、Windows/Mac向けの業務ツール、データ収集ツールを開発します。要件定義から運用まで対応します。
 packages: [1319670, 1351705, 1319794]
-cases: [production-management, delivery-management, live-streaming, desktop-automation]
 testimonials: [lancers-5377030, lancers-5491362, lancers-5334069]   # ids from profile.yml testimonials
 faq:
   - q: 何を作ればいいか決まっていなくても大丈夫ですか？

@@ -90,7 +90,6 @@ export function buildKnowledge(site, { faq = [], root = process.cwd() } = {}) {
     ...works.sites.map((w) => `公開中のサイト：${w.name}（${w.made ? `${w.made}を制作` : w.kind}）。`),
     ...works.products.map((x) => `自社プロダクト：${x.name}（${x.product}、${x.url}）。`),
     ...works.lancers.map((w) => `ランサーズの案件：${w.headline ?? w.title}（${w.industry ?? "業種非公開"}）。`),
-    ...(profile.cases ?? []).map((c) => `お客さまの名前を伏せた案件：${c.title}（${c.period}）。`),
     (works.showcase ?? []).length && `ほかに、制作に携わった公開中のサイトが${works.showcase.length}件あります（${works.showcaseGroups.map((g) => `${g.ja}${g.items.length}件`).join("、")}）。`,
   ].filter(Boolean));
   const dz = works.designGroups ?? [];
@@ -121,8 +120,9 @@ export function buildKnowledge(site, { faq = [], root = process.cwd() } = {}) {
       w.price && `参考価格：${yen(w.price)}〜。`,
       String(w.body ?? "").replace(/【[^】]*】/g, ""),
     ].filter(Boolean));
+  // Team projects: on the service pages (no pages of their own since 2026-12-28).
   for (const c of profile.cases ?? [])
-    add(`case-${c.id}`, `実績（お客さまの名前は非公開）：${c.title}`, `works/${c.id}/`, [
+    add(`case-${c.id}`, `開発経験（お客さまの名前は非公開）：${c.title}`, `services/${services.find((s) => s.cases.some((x) => x.id === c.id))?.id ?? ""}/`.replace(/\/\/$/, "/"), [
       `期間：${c.period}。チーム：${c.team}。担当：${c.role}。`,
       `課題：${c.challenge}`,
       `取り組み：${c.actions}`,

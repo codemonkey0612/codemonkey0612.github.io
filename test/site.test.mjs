@@ -286,6 +286,7 @@ test("the pages carry the mockups' elements", () => {
   for (const s of site.services) assert.ok(svc.includes(s.card[0]), `${s.id} card has its two-line description`);
   assert.equal((svc.match(/お問い合わせ<svg/g) ?? []).length, 8, "each service card has an inquiry button");
   const about = files["about/index.html"];
+  assert.doesNotMatch(about, /Experience|これまでの歩み|class="timeline"/, "no Experience section on the about page (you, 2026-12-28)");
   for (const t of ["深く考える", "丁寧につくる", "そして、磨き続ける"]) assert.ok(about.includes(t), `manifesto: ${t}`);
   for (const v of loadProfile().values) assert.ok(about.includes(esc(v)), `manifesto keeps the value: ${v}`);
   assert.match(about, /class="hero-caption"/);

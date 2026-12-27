@@ -1581,8 +1581,7 @@ export function renderAbout(site) {
   const base = "../";
   const l = profile.lancers ?? {};
   const f = profile.facts ?? {};
-  const cases = profile.cases ?? [];
-  const description = `${profile.title}、${profile.name}のプロフィール。開発歴${site.years}年、これまでの歩み、保有資格、大切にしていること。`;
+  const description = `${profile.title}、${profile.name}のプロフィール。開発歴${site.years}年、保有資格、大切にしていること。`;
   const body = `${stage(site, base, {
     scene: "about",
     inner: `    <div class="stage-copy">
@@ -1637,26 +1636,6 @@ export function renderAbout(site) {
     </ol>
   </div>
 </section>
-${
-  cases.length
-    ? `<section class="ch ch-mist journey" aria-labelledby="journey-title">
-  <div class="wrap">
-    ${secImg(site, base, "sec-about-steps", "journey-bg")}
-    <div class="journey-head">
-      ${heading("Experience", "これまでの歩み", { id: "journey-title", lead: `開発歴${site.years}年。AI・Webシステムの開発を中心に、さまざまな業種のプロジェクトを担当してきました。` })}
-    </div>
-    <details class="pk-more journey-more">
-      <summary><span>これまでのプロジェクト（${cases.length}件）を見る</span>${icon("arrow")}</summary>
-      <p class="fine journey-note">ランサーズのプロフィールの「ビジネス経験」と同じ内容です。お客さまの名前は伏せています。</p>
-    <ol class="timeline">
-      ${cases.map((c) => `<li data-reveal><span class="timeline-stone" aria-hidden="true"></span>${caseItem(c, base)}</li>`).join("\n      ")}
-      ${l.joined ? `<li data-reveal><span class="timeline-stone" aria-hidden="true"></span><div class="acc acc-static"><span class="acc-meta">${dotDate(l.joined)} –</span><span class="acc-title">ランサーズで活動を開始（${esc(l.rank ?? "")}・評価${esc(String(l.reviews ?? "").replace(/（.*$/, ""))}）</span></div></li>` : ""}
-    </ol>
-    </details>
-  </div>
-</section>`
-    : ""
-}
 <section class="ch ch-pearl stackch" aria-labelledby="stack-title">
   <div class="wrap stack-band">
     <div class="stack-copy">

@@ -1612,5 +1612,26 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.56
+  },
+  {
+    "date": "2026-12-30 09:00",
+    "pillar": "ai-software",
+    "written_at": "2026-12-28T01:06:37.858Z",
+    "zenn": false,
+    "slug": "rag-llm-output-validation-pydantic",
+    "title": "LLMが返したJSONを信用しない：RAG回答の出力検証をPydanticで実装する",
+    "service": "ai-chatbot",
+    "status": "scheduled",
+    "fact_check_warnings": 0,
+    "file": "off-zenn/rag-llm-output-validation-pydantic.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 20,
+      "output_tokens": 12973,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 74781,
+      "web_search_requests": 0
+    },
+    "cost_usd": 0.32
   }
 ]

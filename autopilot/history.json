@@ -1656,5 +1656,28 @@
       "web_search_requests": 27
     },
     "cost_usd": 0.89
+  },
+  {
+    "date": "2026-12-31 09:00",
+    "pillar": "news",
+    "written_at": "2026-12-29T02:56:59.635Z",
+    "zenn": false,
+    "slug": "ipa-adobe-acrobat-reader-vulnerability",
+    "title": "Adobe AcrobatとReaderの脆弱性でIPAが注意喚起：年内に発注先へ確認する4つのこと",
+    "service": "quality",
+    "status": "failed",
+    "problems": [
+      "textlint (line 98): 文末が\"。\"で終わっていません。\n理由: 句点は文の境界を明確にし、読み手の理解を助けます\n修正: 適切な文末表現で文を完結させ、句点を追加してください\n例: 「〜です。」「〜ます。」「〜でした。」など"
+    ],
+    "file": "off-zenn/ipa-adobe-acrobat-reader-vulnerability.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 82,
+      "output_tokens": 21180,
+      "cache_read_input_tokens": 461947,
+      "cache_creation_input_tokens": 119999,
+      "web_search_requests": 29
+    },
+    "cost_usd": 0.89
   }
 ]

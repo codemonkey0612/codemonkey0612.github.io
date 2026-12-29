@@ -39,6 +39,11 @@ const Config = z.object({
   note_version: z.boolean().default(false),
   // Each morning's note post features one of your Lancers designs (site/designs.yml) instead.
   note_portfolio: z.boolean().default(false),
+  // No posts on these mornings (Japan dates, both included): nothing is written for them.
+  pause: z
+    .object({ from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) })
+    .nullable()
+    .default(null),
   claude: z
     .object({
       model: z.enum(Object.keys(PRICES)).optional(),
@@ -109,14 +114,16 @@ function appendHistory(root, entry) {
  * off-zenn/), counting one waiting in a pull request (review mode) as taken. A morning counts
  * while it's ≥ 60 min away. With `every` > 1, a morning is open only when no article is within
  * `every` − 1 days of it (the writer itself fills every morning: Zenn's spacing is zennUploadDue).
+ * A morning in `pause` (autopilot.yml: { from, to }, both included) is never open.
  */
-export function openSlots(root, now, daysAhead, { history = readHistory(root), every = 1 } = {}) {
+export function openSlots(root, now, daysAhead, { history = readHistory(root), every = 1, pause = null } = {}) {
   const taken = new Set(anchors(root).filter((a) => a.at).map((a) => jstDay(a.at)));
   for (const h of history) if (h.status === "in review" && publishedAt(h.date)) taken.add(jstDay(publishedAt(h.date)));
   const first = publishedAt(`${jstDay(now)} ${PUBLISH_TIME}`) - now >= 60 * 60 * 1000 ? 0 : 1;
   const slots = [];
   for (let d = first; d < first + daysAhead; d++) {
     const day = jstDay(new Date(now.getTime() + d * 86_400_000));
+    if (pause && day >= pause.from && day <= pause.to) continue;
     if (dayIsFree(day, taken, every)) {
       slots.push(`${day} ${PUBLISH_TIME}`);
       taken.add(day);
@@ -691,7 +698,7 @@ export async function autowrite({ root, profile, config, now = new Date(), steps
     return digest;
   };
   const results = [];
-  for (const slot of slots ?? openSlots(root, now, config.days_ahead).slice(0, config.max_per_run)) {
+  for (const slot of slots ?? openSlots(root, now, config.days_ahead, { pause: config.pause }).slice(0, config.max_per_run)) {
     if (!requeueTried) {
       requeueTried = true;
       const r = await requeueMissing({ root, now, slot, zennStatus, log });
@@ -795,7 +802,7 @@ export async function writeMornings({ root, profile, config, steps, now = new Da
   let digest = null;
   const readTrends = async () => (digest ??= await trends());
   const results = [];
-  const slots = openSlots(root, now, config.days_ahead).slice(0, config.max_per_run);
+  const slots = openSlots(root, now, config.days_ahead, { pause: config.pause }).slice(0, config.max_per_run);
   for (const [i, slot] of slots.entries()) {
     // At most one article is sent to Zenn again per run (requeue_missing).
     const runConfig = i ? { ...config, zenn: { ...config.zenn, requeue_missing: false } } : config;

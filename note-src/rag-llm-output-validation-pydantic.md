@@ -9,7 +9,7 @@ hashtags:
 zenn: off-zenn/rag-llm-output-validation-pydantic.md
 portfolio: "775312"
 cover: covers/portfolio/775312.jpg
-published_at: 2026-12-30 09:00
+published_at: 2027-01-05 09:00
 ---
 
 「うちの子に合う学びの場って、どこにあるんだろう」。そう考えて、学校のホームページを何件も見比べた経験はありませんか。

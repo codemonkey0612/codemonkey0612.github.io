@@ -9,7 +9,7 @@ tags:
 private: false
 ignorePublish: true
 zenn: off-zenn/rag-llm-output-validation-pydantic.md
-published_at: 2026-12-30 09:00
+published_at: 2027-01-05 09:00
 ---
 
 RAGで参照元IDの実在を確認しても、その文書が回答を支えている保証はありません。この記事では、LLMに「根拠の原文」を引用させ、検索チャンクと文字列照合して裏付けを機械的に確かめる方法を示します。標準ライブラリだけで動くPythonコードです。

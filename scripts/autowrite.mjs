@@ -24,7 +24,7 @@ if (!config.enabled) {
 // `qiita: daily` and `note_version: true` (unless `note: off`): each morning's article also gets
 // its own Qiita and note articles, which may still be missing even when every morning has one.
 const companionsOn = config.qiita === "daily" || (config.note_version && config.note !== "off");
-if (!openSlots(ROOT, new Date(), config.days_ahead).length && !companionsOn) {
+if (!openSlots(ROOT, new Date(), config.days_ahead, { pause: config.pause }).length && !companionsOn) {
   console.log("autowrite: the next mornings already have articles");
   process.exit(0);
 }
@@ -66,7 +66,7 @@ for (const r of qiita) {
 }
 // A note article that fails its checks doesn't fail the run: note gets the article's copy instead.
 for (const r of note) {
-  lines.push(`- **note ${r.status}** · ${r.date} · ${r.title ?? "(none)"} · $${r.cost_usd}${r.file ? ` · \`${r.file}\`` : ""}${r.status === "failed" ? " · note gets the article's copy" : ""}`);
+  lines.push(`- **note ${r.status}** · ${r.date} · ${r.title ?? "(none)"} · $${r.cost_usd}${r.file ? ` · \`${r.file}\`` : ""}${r.status === "failed" ? (config.note_portfolio ? " · no note post that morning" : " · note gets the article's copy") : ""}`);
   for (const p of r.problems ?? []) lines.push(`  - ${p}`);
 }
 summary(lines.join("\n"));

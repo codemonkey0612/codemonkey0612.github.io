@@ -71,6 +71,17 @@ test("the writer fills open mornings at least an hour ahead, and counts ones wai
   assert.deepEqual(openSlots(dir, jst("2026-11-10T06:00"), 2, { history: [{ status: "in review", date: "2026-11-10 09:00" }] }), []);
 });
 
+test("pause: no morning from `from` to `to` (both included) is written, and the one after is", () => {
+  const dir = repo({ "off-zenn/moved-article.md": zenn("2027-01-05 09:00") });
+  const pause = { from: "2026-12-30", to: "2027-01-04" };
+  const slots = (at) => openSlots(dir, jst(at), 2, { history: [], pause });
+  assert.deepEqual(slots("2026-12-29T20:00"), [], "12-30 and 12-31: paused");
+  assert.deepEqual(slots("2027-01-03T04:13"), []);
+  assert.deepEqual(slots("2027-01-04T04:13"), [], "the 4th paused, the 5th has the moved article");
+  assert.deepEqual(slots("2027-01-05T04:13"), ["2027-01-06 09:00"]);
+  assert.deepEqual(openSlots(dir, jst("2027-01-03T04:13"), 2, { history: [] }), ["2027-01-03 09:00", "2027-01-04 09:00"], "no pause: open as usual");
+});
+
 test("every_days 2: a morning is open only when no article is on the day before or after it", () => {
   const dir = repo({ "articles/existing-article.md": zenn("2026-11-11 09:00") });
   const slots = (at, days) => openSlots(dir, jst(at), days, { history: [], every: 2 });

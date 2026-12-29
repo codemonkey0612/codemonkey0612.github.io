@@ -9,7 +9,7 @@ topics:
   - pydantic
   - fastapi
 published: true
-published_at: 2026-12-30 09:00
+published_at: 2027-01-05 09:00
 ---
 
 LLMが返したJSONは、スキーマに沿っていても「正しい」とは限りません。この記事では、RAGの回答・参照元ID・拒否フラグをPydanticで検証し、失敗したら1回だけ再試行し、それでもだめなら「分からない」に倒す実装を示します。コードはPydantic v2系とFastAPIを前提にしています。RAGを本番に出す前に、参照元表示と回答抑制の土台を固めたいエンジニア向けです。

@@ -1633,5 +1633,28 @@
       "web_search_requests": 0
     },
     "cost_usd": 0.32
+  },
+  {
+    "date": "2026-12-31 09:00",
+    "pillar": "news",
+    "written_at": "2026-12-29T02:22:09.852Z",
+    "zenn": false,
+    "slug": "ai-guideline-reiwa8-update-smb",
+    "title": "AI事業者ガイドライン、令和8年度の更新検討が始動：中小企業が今のうちに発注先と決めたい4つのこと",
+    "service": "ai-consulting",
+    "status": "failed",
+    "problems": [
+      "textlint (line 17): 文末が\"。\"で終わっていません。\n理由: 句点は文の境界を明確にし、読み手の理解を助けます\n修正: 適切な文末表現で文を完結させ、句点を追加してください\n例: 「〜です。」「〜ます。」「〜でした。」など"
+    ],
+    "file": "off-zenn/ai-guideline-reiwa8-update-smb.md",
+    "model": "claude-sonnet-5-5",
+    "usage": {
+      "input_tokens": 64,
+      "output_tokens": 23732,
+      "cache_read_input_tokens": 334484,
+      "cache_creation_input_tokens": 127805,
+      "web_search_requests": 27
+    },
+    "cost_usd": 0.89
   }
 ]
